@@ -120,11 +120,11 @@ return `<div class="rep"><div class="tt">الإنتاج اليومي</div><div c
 <tr class="t"><th colspan=3>الإجمالي<th>${num(m.t.sew)}<th>${num(m.t.pack)}<th>${num(m.t.cut)}</tr></table>
 <h4>حالة الاستايلات الشغالة (آخر 5 أيام)</h4>
 <table><tr><th>PO<th>STYLE<th>COLOR<th>كمية PO<th>قص اليوم<th>صالة اليوم<th>تعبئة اليوم<th>إجمالي القص<th>إجمالي الصالة<th>إجمالي التعبئة<th>متبقي للتعبئة<th>آخر إنتاج</tr>${m.run.map(x=>`<tr><td>${esc(x.po)}<td>${esc(x.style)}<td>${esc(x.color)}<td>${num(x.poqty)}<td>${num(x.dc)}<td>${num(x.ds)}<td>${num(x.dp)}<td>${num(x.tc)}<td>${num(x.ts)}<td>${num(x.tp)}<td>${num(x.rem)}<td>${x.last}</tr>`).join('')||'<tr><td colspan=12>لا توجد استايلات شغالة في آخر 5 أيام'}
-</table></div>`}
+<tr class="t"><th colspan=3>الإجمالي<th>${num(sum(m.run,x=>x.poqty))}<th>${num(sum(m.run,x=>x.dc))}<th>${num(sum(m.run,x=>x.ds))}<th>${num(sum(m.run,x=>x.dp))}<th>${num(sum(m.run,x=>x.tc))}<th>${num(sum(m.run,x=>x.ts))}<th>${num(sum(m.run,x=>x.tp))}<th>${num(sum(m.run,x=>x.rem))}<th></tr></table></div>`}
 function repPNG(date,show){const m=repModel(date),W=2570,X0=50,RH=68,HH=96,C={title:'#74419e',head:'#4362a4',sec:'#762fb0',tot:'#eae5eb',tx:'#111',ln:'#b9b0c0'};
  const c1=[['STYLE',800,x=>x.style],['COLOR',670,x=>x.color],['إنتاج الصالة',333,x=>x.sew],['إنتاج التعبئة',333,x=>x.pack],['إنتاج القص',334,x=>x.cut]];
  const c2=[['PO',190,x=>x.po],['STYLE',380,x=>x.style],['COLOR',330,x=>x.color],['كمية PO',170,x=>x.poqty],['قص اليوم',150,x=>x.dc],['صالة اليوم',150,x=>x.ds],['تعبئة اليوم',150,x=>x.dp],['إجمالي القص',190,x=>x.tc],['إجمالي الصالة',190,x=>x.ts],['إجمالي التعبئة',190,x=>x.tp],['متبقي للتعبئة',190,x=>x.rem],['آخر إنتاج',190,x=>x.last]];
- const n1=m.day.length||1,n2=m.run.length||1;const H=60+120+60+HH+RH*(n1+1)+100+RH+HH+RH*n2+60;
+ const n1=m.day.length||1,n2=m.run.length||1;const H=60+120+60+HH+RH*(n1+1)+100+RH+HH+RH*(n2+1)+60;
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textBaseline='middle';x.textAlign='center';
  const F=(z,w)=>(w||'bold')+' '+z+'px Tahoma,Arial,sans-serif';
  const T=(s,cx,cy,sz,col,maxw)=>{s=String(s??'');x.direction=/[\u0600-\u06FF]/.test(s)?'rtl':'ltr';let z=sz;x.font=F(z);while(maxw&&x.measureText(s).width>maxw&&z>18){z--;x.font=F(z)}x.fillStyle=col;x.fillText(s,cx,cy)};
@@ -135,13 +135,13 @@ function repPNG(date,show){const m=repModel(date),W=2570,X0=50,RH=68,HH=96,C={ti
   cols.forEach(c=>{l-=c[1];R(l,y,c[1],HH,C.head);HT(c[0],l+c[1]/2,y+HH/2,c[1])});y+=HH;
   if(!rows.length){R(X0,y,tw,RH,'#fff');T(empty,X0+tw/2,y+RH/2,32,'#666');y+=RH}
   rows.forEach((r,i)=>{let l=X0+tw;cols.forEach(c=>{l-=c[1];R(l,y,c[1],RH,i%2?'#f4f0f7':'#fff');const v=c[2](r);T(typeof v=='number'?num(v):v,l+c[1]/2,y+RH/2,34,(v===0?'#999':C.tx),c[1]-14)});y+=RH});
-  if(totRow){const lab=cols.length-3;const wl=cols.slice(0,lab).reduce((a,c)=>a+c[1],0);
-   R(X0+tw-wl,y,wl,RH,C.tot);T('الإجمالي',X0+tw-wl/2,y+RH/2,36,'#481347');let q=X0+tw-wl;totRow.forEach((v,i)=>{const w=cols[lab+i][1];q-=w;R(q,y,w,RH,C.tot);T(num(v),q+w/2,y+RH/2,38,'#481347')});y+=RH}return y};
+  if(totRow){const lab=cols.length-totRow.length;const wl=cols.slice(0,lab).reduce((a,c)=>a+c[1],0);
+   R(X0+tw-wl,y,wl,RH,C.tot);T('الإجمالي',X0+tw-wl/2,y+RH/2,36,'#481347');let q=X0+tw-wl;totRow.forEach((v,i)=>{const w=cols[lab+i][1];q-=w;R(q,y,w,RH,C.tot);if(v!=null)T(num(v),q+w/2,y+RH/2,38,'#481347',w-14)});y+=RH}return y};
  R(X0,40,W-2*X0,100,C.title);T('الإنتاج اليومي',W/2,90,64,'#fff');
  T(date,W/2,190,48,C.tx);
  let y=240;y=tbl(y,c1,m.day,[m.t.sew,m.t.pack,m.t.cut],'لا يوجد إنتاج في هذا اليوم');
  y+=100;R(X0,y-RH,W-2*X0,RH,C.sec);T('حالة الاستايلات الشغالة (آخر 5 أيام)',W/2,y-RH/2,40,'#fff');
- y=tbl(y,c2,m.run,null,'لا توجد استايلات شغالة في آخر 5 أيام');
+ y=tbl(y,c2,m.run,[sum(m.run,x=>x.poqty),sum(m.run,x=>x.dc),sum(m.run,x=>x.ds),sum(m.run,x=>x.dp),sum(m.run,x=>x.tc),sum(m.run,x=>x.ts),sum(m.run,x=>x.tp),sum(m.run,x=>x.rem),null],'لا توجد استايلات شغالة في آخر 5 أيام');
  return cv}
 function repDownload(){repPNG(pd).toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='daily-report-'+pd+'.png';a.click()},'image/png')}
 // ---- styles
@@ -159,7 +159,7 @@ const rs=D.styles.filter(s=>!s.done&&D.prod.some(p=>p.po==s.po&&p.style==s.style
 const g=(s,k)=>sum(D.prod.filter(p=>p.date==pd&&p.po==s.po&&p.style==s.style&&p.color==s.color),p=>p[k]);
 return `<div class="card"><h3>الاستايلات الشغالة (إنتاج خلال آخر 5 أيام حتى التاريخ) - إنتاج يوم <input type="date" value="${pd}" onchange="pd=this.value;render()"></h3>
 <table><tr><th>PO<th>STYLE<th>COLOR<th>كمية PO<th>قص اليوم<th>صالة اليوم<th>تعبئة اليوم<th>إجمالي القص<th>إجمالي الصالة<th>إجمالي التعبئة<th>متبقي للتعبئة</tr>${rs.map(s=>{const t=tot(s);return `<tr><td>${esc(s.po)}<td>${esc(s.style)}<td>${esc(s.color)}<td>${num(s.poqty)}<td>${g(s,'cut')}<td>${g(s,'sew')}<td>${g(s,'pack')}<td>${num(t.cut)}<td>${num(t.sew)}<td>${num(t.pack)}<td>${num(s.poqty-t.pack)}</tr>`}).join('')||'<tr><td colspan=11>لا توجد استايلات شغالة في هذه الفترة'}
-<tr><th colspan=4>إجمالي اليوم<th>${num(sum(rs,s=>g(s,'cut')))}<th>${num(sum(rs,s=>g(s,'sew')))}<th>${num(sum(rs,s=>g(s,'pack')))}<th colspan=4></tr></table></div>`}
+<tr><th colspan=3>الإجمالي<th>${num(sum(rs,s=>s.poqty))}<th>${num(sum(rs,s=>g(s,'cut')))}<th>${num(sum(rs,s=>g(s,'sew')))}<th>${num(sum(rs,s=>g(s,'pack')))}<th>${num(sum(rs,s=>tot(s).cut))}<th>${num(sum(rs,s=>tot(s).sew))}<th>${num(sum(rs,s=>tot(s).pack))}<th>${num(sum(rs,s=>s.poqty-tot(s).pack))}</tr></table></div>`}
 // ---- plan
 const wd=(d,n)=>{let x=new Date(d+'T00:00:00Z');while(x.getUTCDay()==5)x.setUTCDate(x.getUTCDate()+1);for(let i=1;i<n;i++){x.setUTCDate(x.getUTCDate()+1);while(x.getUTCDay()==5)x.setUTCDate(x.getUTCDate()+1)}return x.toISOString().slice(0,10)};
 function pl(){return `<div class="card"><h3>إضافة للخطة</h3><form onsubmit="addPlan(event)"><label>الخط<select name="line"><option>بنطلون<option>قميص</select></label><label>الاستايل<input name="style" required></label><label>اللون<input name="color"></label><label>الكمية<input type="number" name="qty" required></label><label>تاريخ البدء<input type="date" name="start" required></label><label>المعدل اليومي<input type="number" name="rate" required></label><button class="p">إضافة</button></form></div>
