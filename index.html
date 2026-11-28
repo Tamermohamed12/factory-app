@@ -28,6 +28,8 @@ td input{min-width:60px;width:80px;padding:3px}
 html[data-th=blue] body{background:#f3f5f8}html[data-th=blue] header{background:#1f3a5f}html[data-th=blue] nav{background:#2c4f7c}html[data-th=blue] nav button{color:#cfe0f5}html[data-th=blue] nav button.on{background:#f3f5f8;color:#1f3a5f}html[data-th=blue] button.p{background:#1f3a5f}html[data-th=blue] th{background:#eef2f7;color:#222}html[data-th=blue] .kpi,html[data-th=blue] button.s{background:#e5e9ef}
 html[data-th=dark] body{background:#1b1420;color:#eee}html[data-th=dark] .card,html[data-th=dark] .rep{background:#271c2e;color:#eee}html[data-th=dark] header{background:#2d0f2c}html[data-th=dark] nav{background:#3d1d3c}html[data-th=dark] nav button.on{background:#1b1420;color:#fff}html[data-th=dark] th{background:#3d2c45;color:#f0e6f5}html[data-th=dark] td{border-color:#3d2c45}html[data-th=dark] input,html[data-th=dark] select{background:#1b1420;color:#eee;border-color:#555}html[data-th=dark] .kpi,html[data-th=dark] button.s{background:#3d2c45;color:#eee}html[data-th=dark] .rep table td{border-color:#4a3a52}html[data-th=dark] .rep .dt{color:#eee}
 html[data-th=dark] .rep table th{background:#4362a4;color:#fff}html[data-th=dark] .rep table tr.t td,html[data-th=dark] .rep table tr.t th{background:#eae5eb;color:#481347}
+table.big th,table.big td{font-size:17px!important;padding:8px 10px}
+.rep table th{font-size:16px}
 @media print{header,nav,form,.tools,button{display:none!important}}
 </style></head><body>
 <header><b>إدريستيلو - نظام متابعة المخزن والإنتاج</b><span><small id="st" style="margin-inline-end:10px"></small><button class="s" onclick="backup()">تصدير نسخة احتياطية</button> <button class="s" onclick="document.getElementById('f').click()">استيراد ملف بيانات</button> <select id="thm" onchange="setTheme(this.value)" style="min-width:0;padding:4px"><option value="purple">ثيم: بنفسجي (زي الشيت)<option value="blue">ثيم: أزرق<option value="dark">ثيم: داكن</select> <button class="s" id="lo" onclick="logout()">خروج</button><input id="f" type="file" hidden accept=".json" onchange="restore(this)"></span></header>
@@ -112,36 +114,36 @@ function repModel(date){const d=new Date(date+'T00:00:00Z');d.setUTCDate(d.getUT
  const day=dayRows(date);
  const rs=D.styles.filter(s=>!s.done&&D.prod.some(p=>p.po==s.po&&p.style==s.style&&p.color==s.color&&p.date>f&&p.date<=date));
  const g=(s,k)=>sum(D.prod.filter(p=>p.date==date&&p.po==s.po&&p.style==s.style&&p.color==s.color),p=>p[k]);
- const run=rs.map(s=>{const t=tot(s);return{po:s.po,style:s.style,color:s.color,poqty:+s.poqty||0,dc:g(s,'cut'),ds:g(s,'sew'),dp:g(s,'pack'),tc:t.cut,ts:t.sew,tp:t.pack,rem:(+s.poqty||0)-t.pack,last:t.last}});
+ const run=rs.map(s=>{const t=tot(s);return{po:s.po,style:s.style,color:s.color,poqty:+s.poqty||0,dc:g(s,'cut'),ds:g(s,'sew'),dp:g(s,'pack'),tc:t.cut,ts:t.sew,tp:t.pack,rem:(+s.poqty||0)-t.pack,last:t.last,diff:t.cut-(+s.poqty||0),inprod:t.cut-t.sew,inpack:t.sew-t.pack,out:t.pack,stt:'شغال'}});
  return{date,day,run,t:{sew:sum(day,x=>x.sew),pack:sum(day,x=>x.pack),cut:sum(day,x=>x.cut)}}}
 function repHTML(date){const m=repModel(date);
 return `<div class="rep"><div class="tt">الإنتاج اليومي</div><div class="dt">${date}</div>
 <table><tr><th>STYLE<th>COLOR<th>PO<th>إنتاج الصالة<th>إنتاج التعبئة<th>إنتاج القص</tr>${m.day.map(x=>`<tr><td>${esc(x.style)}<td>${esc(x.color)}<td>${esc(x.po)}<td>${num(x.sew)}<td>${num(x.pack)}<td>${num(x.cut)}</tr>`).join('')||'<tr><td colspan=6>لا يوجد إنتاج في هذا اليوم'}
 <tr class="t"><th colspan=3>الإجمالي<th>${num(m.t.sew)}<th>${num(m.t.pack)}<th>${num(m.t.cut)}</tr></table>
-<h4>حالة الاستايلات الشغالة (آخر 5 أيام)</h4>
-<table><tr><th>PO<th>STYLE<th>COLOR<th>كمية PO<th>قص اليوم<th>صالة اليوم<th>تعبئة اليوم<th>إجمالي القص<th>إجمالي الصالة<th>إجمالي التعبئة<th>متبقي للتعبئة<th>آخر إنتاج</tr>${m.run.map(x=>`<tr><td>${esc(x.po)}<td>${esc(x.style)}<td>${esc(x.color)}<td>${num(x.poqty)}<td>${num(x.dc)}<td>${num(x.ds)}<td>${num(x.dp)}<td>${num(x.tc)}<td>${num(x.ts)}<td>${num(x.tp)}<td>${num(x.rem)}<td>${x.last}</tr>`).join('')||'<tr><td colspan=12>لا توجد استايلات شغالة في آخر 5 أيام'}
-<tr class="t"><th colspan=3>الإجمالي<th>${num(sum(m.run,x=>x.poqty))}<th>${num(sum(m.run,x=>x.dc))}<th>${num(sum(m.run,x=>x.ds))}<th>${num(sum(m.run,x=>x.dp))}<th>${num(sum(m.run,x=>x.tc))}<th>${num(sum(m.run,x=>x.ts))}<th>${num(sum(m.run,x=>x.tp))}<th>${num(sum(m.run,x=>x.rem))}<th></tr></table></div>`}
-function repPNG(date,show){const m=repModel(date),W=2570,X0=50,RH=68,HH=96,C={title:'#74419e',head:'#4362a4',sec:'#762fb0',tot:'#eae5eb',tx:'#111',ln:'#b9b0c0'};
+<h4>ملخص الاستايلات</h4>
+<table class="big"><tr><th>STYLE<th>COLOR<th>PO QTY<th>خارج من القص (+/-)<th>الفرق بين القص والكمية الاصليه<th>في الانتاج<th>في التعبئه<th>خارج من التعبئة<th>حالة الاستيل<th>ملاحظات</tr>${m.run.map(x=>`<tr><td>${esc(x.style)}<td>${esc(x.color)}<td>${num(x.poqty)}<td>${num(x.tc)}<td>${num(x.diff)}<td>${num(x.inprod)}<td>${num(x.inpack)}<td>${num(x.out)}<td>${x.stt}<td></tr>`).join('')||'<tr><td colspan=10>لا توجد استايلات شغالة'}
+<tr class="t"><th colspan=2>TOTAL  QTY<th>${num(sum(m.run,x=>x.poqty))}<th>${num(sum(m.run,x=>x.tc))}<th><th>${num(sum(m.run,x=>x.inprod))}<th>${num(sum(m.run,x=>x.inpack))}<th>${num(sum(m.run,x=>x.out))}<th><th></tr></table></div>`}
+function repPNG(date,show){const m=repModel(date),W=2570,X0=50,RH=76,HH=112,C={title:'#74419e',head:'#4362a4',sec:'#762fb0',tot:'#eae5eb',tx:'#111',ln:'#b9b0c0'};
  const c1=[['STYLE',800,x=>x.style],['COLOR',670,x=>x.color],['إنتاج الصالة',333,x=>x.sew],['إنتاج التعبئة',333,x=>x.pack],['إنتاج القص',334,x=>x.cut]];
- const c2=[['PO',190,x=>x.po],['STYLE',380,x=>x.style],['COLOR',330,x=>x.color],['كمية PO',170,x=>x.poqty],['قص اليوم',150,x=>x.dc],['صالة اليوم',150,x=>x.ds],['تعبئة اليوم',150,x=>x.dp],['إجمالي القص',190,x=>x.tc],['إجمالي الصالة',190,x=>x.ts],['إجمالي التعبئة',190,x=>x.tp],['متبقي للتعبئة',190,x=>x.rem],['آخر إنتاج',190,x=>x.last]];
+ const c2=[['STYLE',480,x=>x.style],['COLOR',400,x=>x.color],['PO QTY',170,x=>x.poqty],['خارج من القص (+/-)',230,x=>x.tc],['الفرق بين القص والكمية الاصليه',290,x=>x.diff],['في الانتاج',190,x=>x.inprod],['في التعبئه',190,x=>x.inpack],['خارج من التعبئة',220,x=>x.out],['حالة الاستيل',170,x=>x.stt],['ملاحظات',130,x=>'']];
  const n1=m.day.length||1,n2=m.run.length||1;const H=60+120+60+HH+RH*(n1+1)+100+RH+HH+RH*(n2+1)+60;
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textBaseline='middle';x.textAlign='center';
  const F=(z,w)=>(w||'bold')+' '+z+'px Tahoma,Arial,sans-serif';
  const T=(s,cx,cy,sz,col,maxw)=>{s=String(s??'');x.direction=/[\u0600-\u06FF]/.test(s)?'rtl':'ltr';let z=sz;x.font=F(z);while(maxw&&x.measureText(s).width>maxw&&z>18){z--;x.font=F(z)}x.fillStyle=col;x.fillText(s,cx,cy)};
- const HT=(s,cx,cy,w)=>{let a=[s];if(s.length>0){x.font=F(30);x.direction=/[\u0600-\u06FF]/.test(s)?'rtl':'ltr';if(x.measureText(s).width>w-12&&s.includes(' ')){const i=s.indexOf(' ');a=[s.slice(0,i),s.slice(i+1)]}}
-  if(a.length==1)T(a[0],cx,cy,30,'#fff',w-12);else{T(a[0],cx,cy-17,30,'#fff',w-12);T(a[1],cx,cy+17,30,'#fff',w-12)}};
+ const HT=(s,cx,cy,w)=>{const wds=s.split(' ');let a=[s];x.font=F(34);x.direction=/[\u0600-\u06FF]/.test(s)?'rtl':'ltr';if(x.measureText(s).width>w-12&&wds.length>1){let bi=1,bd=1e9;for(let i=1;i<wds.length;i++){const d=Math.abs(wds.slice(0,i).join(' ').length-wds.slice(i).join(' ').length);if(d<bd){bd=d;bi=i}}a=[wds.slice(0,bi).join(' '),wds.slice(bi).join(' ')]}
+  if(a.length==1)T(a[0],cx,cy,34,'#fff',w-12);else{T(a[0],cx,cy-20,34,'#fff',w-12);T(a[1],cx,cy+20,34,'#fff',w-12)}};
  const R=(l,t,w,h,f)=>{x.fillStyle=f;x.fillRect(l,t,w,h);x.strokeStyle=C.ln;x.lineWidth=2;x.strokeRect(l+1,t+1,w-2,h-2)};
- const tbl=(y,cols,rows,totRow,empty)=>{const tw=cols.reduce((a,c)=>a+c[1],0);let l=X0+tw;
+ const tbl=(y,cols,rows,totRow,empty,labN,labT)=>{const tw=cols.reduce((a,c)=>a+c[1],0);let l=X0+tw;
   cols.forEach(c=>{l-=c[1];R(l,y,c[1],HH,C.head);HT(c[0],l+c[1]/2,y+HH/2,c[1])});y+=HH;
   if(!rows.length){R(X0,y,tw,RH,'#fff');T(empty,X0+tw/2,y+RH/2,32,'#666');y+=RH}
-  rows.forEach((r,i)=>{let l=X0+tw;cols.forEach(c=>{l-=c[1];R(l,y,c[1],RH,i%2?'#f4f0f7':'#fff');const v=c[2](r);T(typeof v=='number'?num(v):v,l+c[1]/2,y+RH/2,34,(v===0?'#999':C.tx),c[1]-14)});y+=RH});
-  if(totRow){const lab=cols.length-totRow.length;const wl=cols.slice(0,lab).reduce((a,c)=>a+c[1],0);
-   R(X0+tw-wl,y,wl,RH,C.tot);T('الإجمالي',X0+tw-wl/2,y+RH/2,36,'#481347');let q=X0+tw-wl;totRow.forEach((v,i)=>{const w=cols[lab+i][1];q-=w;R(q,y,w,RH,C.tot);if(v!=null)T(num(v),q+w/2,y+RH/2,38,'#481347',w-14)});y+=RH}return y};
+  rows.forEach((r,i)=>{let l=X0+tw;cols.forEach(c=>{l-=c[1];R(l,y,c[1],RH,i%2?'#f4f0f7':'#fff');const v=c[2](r);T(typeof v=='number'?num(v):v,l+c[1]/2,y+RH/2,40,(v===0?'#999':C.tx),c[1]-14)});y+=RH});
+  if(totRow){const lab=labN||cols.length-totRow.length;const wl=cols.slice(0,lab).reduce((a,c)=>a+c[1],0);
+   R(X0+tw-wl,y,wl,RH,C.tot);T(labT||'الإجمالي',X0+tw-wl/2,y+RH/2,42,'#481347');let q=X0+tw-wl;totRow.forEach((v,i)=>{const w=cols[lab+i][1];q-=w;R(q,y,w,RH,C.tot);if(v!=null)T(num(v),q+w/2,y+RH/2,44,'#481347',w-14)});y+=RH}return y};
  R(X0,40,W-2*X0,100,C.title);T('الإنتاج اليومي',W/2,90,64,'#fff');
  T(date,W/2,190,48,C.tx);
  let y=240;y=tbl(y,c1,m.day,[m.t.sew,m.t.pack,m.t.cut],'لا يوجد إنتاج في هذا اليوم');
- y+=100;R(X0,y-RH,W-2*X0,RH,C.sec);T('حالة الاستايلات الشغالة (آخر 5 أيام)',W/2,y-RH/2,40,'#fff');
- y=tbl(y,c2,m.run,[sum(m.run,x=>x.poqty),sum(m.run,x=>x.dc),sum(m.run,x=>x.ds),sum(m.run,x=>x.dp),sum(m.run,x=>x.tc),sum(m.run,x=>x.ts),sum(m.run,x=>x.tp),sum(m.run,x=>x.rem),null],'لا توجد استايلات شغالة في آخر 5 أيام');
+ y+=100;R(X0,y-RH,W-2*X0,RH,C.sec);T('ملخص الاستايلات',W/2,y-RH/2,40,'#fff');
+ y=tbl(y,c2,m.run,[sum(m.run,x=>x.poqty),sum(m.run,x=>x.tc),null,sum(m.run,x=>x.inprod),sum(m.run,x=>x.inpack),sum(m.run,x=>x.out),null,null],'لا توجد استايلات شغالة',2,'TOTAL  QTY');
  return cv}
 function repDownload(){repPNG(pd).toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='daily-report-'+pd+'.png';a.click()},'image/png')}
 // ---- styles
