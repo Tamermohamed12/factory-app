@@ -1,0 +1,2 @@
+// Public Supabase project URL and anon (public) key. Data is protected by login + row level security.
+window.APP_CONFIG={SUPABASE_URL:"https://omcqtpbqbxiakkhhqcwa.supabase.co",SUPABASE_ANON_KEY:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9tY3F0cGJxYnhpYWtraGhxY3dhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MjY1MzEsImV4cCI6MjExMTQwMjUzMX0.NMbqRsCueJ68NY4MuE3CcxfQw2jIAQSjRaEwXiYECG0"};
