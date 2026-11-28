@@ -30,7 +30,7 @@ html[data-th=dark] body{background:#1b1420;color:#eee}html[data-th=dark] .card,h
 html[data-th=dark] .rep table th{background:#4362a4;color:#fff}html[data-th=dark] .rep table tr.t td,html[data-th=dark] .rep table tr.t th{background:#eae5eb;color:#481347}
 table.big th,table.big td{font-size:17px!important;padding:8px 10px}
 .rep table th{font-size:16px}
-@media print{header,nav,form,.tools,button{display:none!important}}
+@media print{header,nav,form,.tools,button,.noprint{display:none!important}}
 </style></head><body>
 <header><b>إدريستيلو - نظام متابعة المخزن والإنتاج</b><span><small id="st" style="margin-inline-end:10px"></small><button class="s" onclick="backup()">تصدير نسخة احتياطية</button> <button class="s" onclick="document.getElementById('f').click()">استيراد ملف بيانات</button> <select id="thm" onchange="setTheme(this.value)" style="min-width:0;padding:4px"><option value="purple">ثيم: بنفسجي (زي الشيت)<option value="blue">ثيم: أزرق<option value="dark">ثيم: داكن</select> <button class="s" id="lo" onclick="logout()">خروج</button><input id="f" type="file" hidden accept=".json" onchange="restore(this)"></span></header>
 <nav id="nav"></nav><main id="main"></main>
@@ -100,7 +100,7 @@ function pr(){const r=D.prod.filter(p=>p.date==pd);const dr=dayRows(pd);bulkSync
 const ids=Object.keys(bulkSel).map(Number);
 const pick=D.styles.filter(m(bq)).sort((a,b)=>(a.done?1:0)-(b.done?1:0)||String(a.style).localeCompare(String(b.style)));
 return `<div class="card"><h3>التقرير اليومي - <input type="date" value="${pd}" onchange="pd=this.value;render()"></h3><div class="tools"><button class="p" onclick="repDownload()">تحميل التقرير كصورة</button><button class="s" onclick="window.print()">طباعة</button></div>${repHTML(pd)}</div>
-<div class="card"><h3>تسجيل إنتاج يوم ${pd} (كل الاستايلات مرة واحدة)</h3>
+<div class="card noprint"><h3>تسجيل إنتاج يوم ${pd} (كل الاستايلات مرة واحدة)</h3>
 <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">
 <div style="flex:1;min-width:280px"><div class="tools"><input id="bq" placeholder="بحث بالاستايل / اللون / PO..." value="${esc(bq)}" oninput="bqSet(this.value)" style="min-width:200px"></div>
 <div class="scroll" style="max-height:340px"><table><tr><th></th><th>STYLE</th><th>COLOR</th><th>PO</th></tr>${pick.map(s=>`<tr><td><input type="checkbox" ${bulkSel[s.id]?'checked':''} onchange="bulkToggle(${s.id},this.checked)" style="min-width:0"><td>${esc(s.style)}<td>${esc(s.color)}<td>${esc(s.po)}</tr>`).join('')||'<tr><td colspan=4>لا توجد نتائج'}</table></div></div>
