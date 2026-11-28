@@ -132,7 +132,7 @@ function repModel(date){const d=new Date(date+'T00:00:00Z');d.setUTCDate(d.getUT
  const day=dayRows(date);
  const rs=D.styles.filter(s=>!s.done&&D.prod.some(p=>p.po==s.po&&p.style==s.style&&p.color==s.color&&p.date>f&&p.date<=date));
  const g=(s,k)=>sum(D.prod.filter(p=>p.date==date&&p.po==s.po&&p.style==s.style&&p.color==s.color),p=>p[k]);
- const run=rs.map(s=>{const t=tot(s);return{po:s.po,style:s.style,color:s.color,poqty:+s.poqty||0,dc:g(s,'cut'),ds:g(s,'sew'),dp:g(s,'pack'),tc:t.cut,ts:t.sew,tp:t.pack,rem:(+s.poqty||0)-t.pack,last:t.last,diff:t.cut-(+s.poqty||0),inprod:t.cut-t.sew,inpack:t.sew-t.pack,out:t.pack,stt:'شغال'}});
+ const run=rs.map(s=>{const t=tot(s);return{po:s.po,style:s.style,color:s.color,poqty:+s.poqty||0,dc:g(s,'cut'),ds:g(s,'sew'),dp:g(s,'pack'),tc:t.cut,ts:t.sew,tp:t.pack,rem:(+s.poqty||0)-t.pack,last:t.last,diff:t.cut-(+s.poqty||0),inprod:t.cut-t.sew,inpack:t.sew-t.pack,out:t.pack,stt:'شغال'}}).filter(x=>!(x.poqty>0&&x.out>=x.poqty));
  return{date,day,run,t:{sew:sum(day,x=>x.sew),pack:sum(day,x=>x.pack),cut:sum(day,x=>x.cut)}}}
 function repHTML(date){const m=repModel(date);
 return `<div class="rep"><div class="tt">الإنتاج اليومي</div><div class="dt">${date}</div>
