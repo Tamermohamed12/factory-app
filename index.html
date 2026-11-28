@@ -32,7 +32,7 @@ let sess=JSON.parse(localStorage.getItem('ed_sess')||'null'),online=true;
 // ---------- backend (cloud = Supabase REST, demo = this browser only)
 async function token(){if(!sess)return null;if(sess.exp-Date.now()<60000){const r=await fetch(CFG.SUPABASE_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:CFG.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:sess.refresh})});if(!r.ok){sess=null;localStorage.removeItem('ed_sess');throw new Error('auth')}const j=await r.json();setSess(j)}return sess.access}
 function setSess(j){sess={access:j.access_token,refresh:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,email:(j.user||{}).email||(sess||{}).email};localStorage.setItem('ed_sess',JSON.stringify(sess))}
-async function api(path,opt={}){const tk=await token();const r=await fetch(CFG.SUPABASE_URL+'/rest/v1/'+path,{...opt,headers:{apikey:CFG.SUPABASE_ANON_KEY,Authorization:'Bearer '+tk,'Content-Type':'application/json',Prefer:'return=representation',...(opt.headers||{})}});if(!r.ok)throw new Error('http '+r.status+' '+await r.text());return r.status==204?null:r.json()}
+async function api(path,opt={}){const tk=await token();const r=await fetch(CFG.SUPABASE_URL+'/rest/v1/'+path,{...opt,headers:{apikey:CFG.SUPABASE_ANON_KEY,Authorization:'Bearer '+tk,'Content-Type':'application/json',Prefer:'return=representation',...(opt.headers||{})}});if(!r.ok)throw new Error('http '+r.status+' '+await r.text());if(r.status==204)return null;const tx=await r.text();return tx?JSON.parse(tx):null}
 const LOC='ed_demo_v1';
 const backend={
  async loadAll(){const o={};KINDS.forEach(k=>o[k]=[]);
