@@ -96,19 +96,37 @@ function setReorder(n,v){run_(async()=>{let i=D.items.find(x=>L(x.name)==L(n));i
 function addMov(e){const o=fd(e);o.qty=+o.qty;o.price=+o.price||0;run_(async()=>{if(!D.items.some(i=>L(i.name)==L(o.item)))await backend.create('items',{name:o.item.trim(),unit:'قطعة',reorder:0});await backend.create('mov',o)})}
 // ---- production
 const dayRows=(date)=>{const t={};D.prod.filter(p=>p.date==date).forEach(p=>{const k=p.po+'|'+p.style+'|'+p.color;t[k]=t[k]||{po:p.po,style:p.style,color:p.color,cut:0,sew:0,pack:0};t[k].cut+=+p.cut;t[k].sew+=+p.sew;t[k].pack+=+p.pack});return Object.values(t)}
-function pr(){const r=D.prod.filter(p=>p.date==pd);const dr=dayRows(pd);
+function pr(){const r=D.prod.filter(p=>p.date==pd);const dr=dayRows(pd);bulkSync();
+const ids=Object.keys(bulkSel).map(Number);
+const pick=D.styles.filter(m(bq)).sort((a,b)=>(a.done?1:0)-(b.done?1:0)||String(a.style).localeCompare(String(b.style)));
 return `<div class="card"><h3>التقرير اليومي - <input type="date" value="${pd}" onchange="pd=this.value;render()"></h3><div class="tools"><button class="p" onclick="repDownload()">تحميل التقرير كصورة</button><button class="s" onclick="window.print()">طباعة</button></div>${repHTML(pd)}</div>
-<div class="card"><h3>تسجيل إنتاج</h3><form onsubmit="addProd(event)">
-<label>التاريخ<input type="date" name="date" value="${pd}" required></label>
-<label>الاستايل / اللون / PO<select name="sk" required>${D.styles.map(s=>`<option value="${s.id}">${esc(sname(s))}`).join('')}</select></label>
-<label>قص<input type="number" name="cut" value="0"></label><label>صالة (إنتاج)<input type="number" name="sew" value="0"></label><label>تعبئة<input type="number" name="pack" value="0"></label><button class="p">حفظ</button></form></div>
+<div class="card"><h3>تسجيل إنتاج يوم ${pd} (كل الاستايلات مرة واحدة)</h3>
+<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">
+<div style="flex:1;min-width:280px"><div class="tools"><input id="bq" placeholder="بحث بالاستايل / اللون / PO..." value="${esc(bq)}" oninput="bqSet(this.value)" style="min-width:200px"></div>
+<div class="scroll" style="max-height:340px"><table><tr><th></th><th>STYLE</th><th>COLOR</th><th>PO</th></tr>${pick.map(s=>`<tr><td><input type="checkbox" ${bulkSel[s.id]?'checked':''} onchange="bulkToggle(${s.id},this.checked)" style="min-width:0"><td>${esc(s.style)}<td>${esc(s.color)}<td>${esc(s.po)}</tr>`).join('')||'<tr><td colspan=4>لا توجد نتائج'}</table></div></div>
+<div style="flex:2;min-width:400px">${ids.length?`<table><tr><th>STYLE</th><th>COLOR</th><th>PO</th><th>قص</th><th>صالة (إنتاج)</th><th>تعبئة</th></tr>${ids.map(id=>{const s=find('styles',id);if(!s)return'';const v=bulkVals[id]||{};return `<tr><td>${esc(s.style)}<td>${esc(s.color)}<td>${esc(s.po)}<td><input type="number" value="${v.cut||''}" placeholder="0" oninput="bulkSet(${id},'cut',this.value)"><td><input type="number" value="${v.sew||''}" placeholder="0" oninput="bulkSet(${id},'sew',this.value)"><td><input type="number" value="${v.pack||''}" placeholder="0" oninput="bulkSet(${id},'pack',this.value)"></tr>`}).join('')}</table>
+<div style="margin-top:10px"><button class="p" onclick="bulkSave()">حفظ إنتاج اليوم (${ids.length} استايل)</button> <small>لو الاستايل له إنتاج مسجل في اليوم ده بيظهر في الخانات، والحفظ بيعدّله بدل ما يكرره.</small></div>`:'<p style="color:#666">اختاري من القايمة الاستايلات اللي اشتغلت النهاردة، وبعدين اكتبي القص والصالة والتعبئة لكل واحد واحفظيهم كلهم بزرار واحد.</p>'}</div>
+</div></div>
 <div class="card"><h3>الإنتاج اليومي - <input type="date" value="${pd}" onchange="pd=this.value;render()"></h3>
 <div class="tools"><button class="s" onclick="window.print()">طباعة</button><button class="s" onclick="csv('daily-${pd}.csv',[['STYLE','COLOR','PO','صالة','تعبئة','قص'],...dayRows(pd).map(x=>[x.style,x.color,x.po,x.sew,x.pack,x.cut])])">تصدير Excel</button></div>
 <table><tr><th>STYLE<th>COLOR<th>PO<th>إنتاج الصالة<th>إنتاج التعبئة<th>إنتاج القص<th></tr>${dr.map(x=>`<tr><td>${esc(x.style)}<td>${esc(x.color)}<td>${esc(x.po)}<td>${num(x.sew)}<td>${num(x.pack)}<td>${num(x.cut)}<td></tr>`).join('')||'<tr><td colspan=7>لا يوجد إنتاج في هذا اليوم'}
 <tr><th colspan=3>الإجمالي<th>${num(sum(dr,x=>x.sew))}<th>${num(sum(dr,x=>x.pack))}<th>${num(sum(dr,x=>x.cut))}<th></tr></table>
 <h3 style="margin-top:16px">القيود المسجلة في اليوم</h3><table><tr><th>الاستايل<th>قص<th>صالة<th>تعبئة<th></tr>${r.map(p=>`<tr><td>${esc(p.style+' / '+p.color+' '+p.po)}<td>${p.cut}<td>${p.sew}<td>${p.pack}<td><button class="d" onclick="del('prod',${p.id})">حذف</button></tr>`).join('')}</table></div>`}
-function addProd(e){const o=fd(e),s=find('styles',o.sk);pd=o.date;run_(()=>backend.create('prod',{date:o.date,po:s.po,style:s.style,color:s.color,cut:+o.cut||0,sew:+o.sew||0,pack:+o.pack||0}))}
-
+// ---- bulk daily production entry (sheet-style: pick today's styles, enter all, save once)
+let bq='',bulkSel={},bulkVals={},bulkFor='';
+function dayTotFor(s,date){const r=D.prod.filter(p=>p.date==date&&p.po==s.po&&p.style==s.style&&p.color==s.color);return{cut:sum(r,p=>p.cut),sew:sum(r,p=>p.sew),pack:sum(r,p=>p.pack)}}
+function bulkSync(){if(bulkFor!=pd){bulkFor=pd;Object.keys(bulkSel).forEach(id=>{const s=find('styles',id);if(s)bulkVals[id]=dayTotFor(s,pd)})}}
+function bulkToggle(id,ck){const s=find('styles',id);if(!s)return;if(ck){bulkSel[id]=1;bulkVals[id]=dayTotFor(s,pd)}else{delete bulkSel[id];delete bulkVals[id]}render()}
+function bulkSet(id,k,v){bulkVals[id]=bulkVals[id]||{cut:0,sew:0,pack:0};bulkVals[id][k]=v}
+function bqSet(v){bq=v;render();const e=document.getElementById('bq');if(e){e.focus();e.setSelectionRange(v.length,v.length)}}
+function bulkSave(){const ids=Object.keys(bulkSel);if(!ids.length){alert('اختاري الاستايلات اللي اشتغلت الأول من القايمة');return}
+const date=pd;run_(async()=>{let n=0;
+ for(const id of ids){const s=find('styles',id);if(!s)continue;
+  const v=bulkVals[id]||{},cut=+v.cut||0,sew=+v.sew||0,pack=+v.pack||0;
+  const ex=D.prod.filter(p=>p.date==date&&p.po==s.po&&p.style==s.style&&p.color==s.color);
+  for(const p of ex)await backend.remove('prod',p.id);
+  if(cut||sew||pack){await backend.create('prod',{date,po:s.po,style:s.style,color:s.color,cut,sew,pack});n++}}
+ bulkSel={};bulkVals={};await refresh();alert('اتحفظ إنتاج '+n+' استايل يوم '+date)})}
 // ---- daily report (page + image)
 function repModel(date){const d=new Date(date+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-5);const f=d.toISOString().slice(0,10);
  const day=dayRows(date);
