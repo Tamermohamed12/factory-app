@@ -129,6 +129,16 @@ table.dse{min-width:800px}
 .dsview-i img{width:100%;display:block;margin:0 auto}
 @media(max-width:800px){.dsflex{flex-direction:column}.dsph{width:100%;position:static}.dsph img{max-height:320px;object-fit:contain}}
 @media print{.dsview{display:none!important}}
+.dsp2{background:#fff;padding:12px}
+.dsm{margin-bottom:22px;min-width:560px}
+.dsm-t{background:#953735;color:#fff;text-align:center;font-weight:900;font-size:21px;padding:12px;line-height:1.5;border:2px solid #fff}
+.dsm-t span{font-size:19px}
+.dsm table{width:100%;border-collapse:collapse;table-layout:auto}
+.dsm th{background:#953735;color:#fff;font-size:15px;font-weight:bold;padding:12px 8px;text-align:center;border:2px solid #fff}
+.dsm td{border:2px solid #fff;text-align:center;font-weight:bold;font-size:20px;color:#1a1a1a;padding:12px 8px;background:#ece9dc}
+.dsp .dsm td.v{background:#ece9dc!important}
+.dsm td.pr{background:#fff;font-size:26px;border:2px solid #fff}
+.dsp2 .dsp-empty{border:0}
 @media print{header,nav,form,.tools,button,.noprint{display:none!important}body{background:#fff}.card{background:#fff;border:0;box-shadow:none;padding:0;margin:0}}
 </style></head><body>
 <header><div class="brand"><span class="logo">إدريستيلو</span><small>نظام متابعة المخزن والإنتاج</small></div><div class="hctl"><small id="st"></small><button class="s" onclick="backup()"><svg viewBox="0 0 24 24"><path d="M11 3h2v8h3.2L12 15.2 7.8 11H11zM5 18h14v2.5H5z"/></svg>تصدير نسخة احتياطية</button> <button class="s" onclick="document.getElementById('f').click()"><svg viewBox="0 0 24 24"><path d="M11 11V4.8H7.8L12 1l4.2 3.8H13V11zM5 18h14v2.5H5z"/></svg>استيراد ملف بيانات</button> <select id="thm" onchange="setTheme(this.value)" style="min-width:0;padding:4px"><option value="purple">ثيم: بنفسجي (زي الشيت)<option value="blue">ثيم: أزرق<option value="dark">ثيم: داكن</select> <button class="s" id="lo" onclick="logout()"><svg viewBox="0 0 24 24"><path d="M10 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-8v-2h8V5h-8zM4 11h7V8.5L15 12l-4 3.5V13H4z"/></svg>خروج</button><input id="f" type="file" hidden accept=".json" onchange="restore(this)"></div></header>
@@ -359,7 +369,7 @@ function dsSave(){try{localStorage.setItem(DSKEY,JSON.stringify(DS))}catch(e){}}
 const dsTot=(c,r)=>DS.types[c].reduce((a,t)=>a+(+((r.c||{})[t.id])||0),0);
 const dsPct=(c,r)=>{const p=+r.prod||0,t=dsTot(c,r);return p?(t/p*100).toFixed(2)+'%':'—'};
 const dsPctN=(c,r)=>{const p=+r.prod||0,t=dsTot(c,r);return p?t/p*100:null};
-function dsProdFor(style){const s=L(style);if(!s)return'';const k=dsStage=='التعبئة'?'pack':'sew';
+function dsProdFor(style,st){const s=L(style);if(!s)return'';const k=(st||dsStage)=='التعبئة'?'pack':'sew';
  const v=sum(D.prod.filter(p=>p.date==dsDate&&L(p.style)==s),p=>p[k]);return v>0?v:''}
 function dsSet(c,id,f,v){const r=(dsDay()[c]||[]).find(x=>x.id==id);if(!r)return;
  if(f.indexOf('c:')==0)r.c[f.slice(2)]=(+v||0);else r[f]=v;
@@ -440,82 +450,44 @@ function dsAddSheetTypes(){DSSHIRT.forEach(n=>{if(!DS.types.shirt.find(t=>t.n.tr
 function dsDateStr(){return dsDate.replace(/-/g,'/')}
 function dsKPI(){const d=dsDay(),pr=sum(['shirt','pant'],c=>sum(d[c]||[],r=>+r.prod||0)),tt=sum(['shirt','pant'],c=>sum(d[c]||[],r=>dsTot(c,r)));
  return{prod:pr,tot:tt,pct:pr?(tt/pr*100).toFixed(2)+'%':'—'}}
-function dsSheet(){const secs=dsSecs(),K=dsKPIs(secs);
- return `<div class="dsp" id="dspaper">
- <div class="dsp-h"><div class="dsp-t">تقرير الإصلاحات اليومي</div><div class="dsp-d">${dsTitle(secs)} — ${dsDateStr()}</div></div>
- <div class="dsp-k">${K.map(k=>`<span>${k[0]} <b>${k[1]}</b></span>`).join('')}</div>
- ${secs.map(sec=>{const c=sec.c,lab=sec.label,rows=sec.rows,ts=dsTs(sec);
-  if(!rows.length)return `<div class="dsp-s">${lab}</div><div class="dsp-empty">لا توجد استايلات مسجلة في ${lab} لهذا اليوم.</div>`;
-  const prod=sum(rows,r=>+r.prod||0),tot=sum(rows,r=>dsTot(c,r));
-  return `<div class="dsp-s">${lab}</div><table>
-  <thead><tr><th style="width:16%">الاستايل</th><th style="width:11%">إنتاج المرحلة</th>${ts.map(t=>`<th>${esc(t.n)}</th>`).join('')}<th style="width:12%">إجمالي الإصلاحات</th><th style="width:12%">نسبة الإصلاحات</th></tr></thead><tbody>
-  ${rows.map(r=>{const t=dsTot(c,r),mx=Math.max(0,...ts.map(x=>+((r.c||{})[x.id])||0));
-   return `<tr><td class="st">${esc(r.style)||'—'}</td><td>${+r.prod?num(r.prod):'—'}</td>${ts.map(x=>{const v=+((r.c||{})[x.id])||0;return `<td class="${v&&v==mx?'mx':''}">${v||'—'}</td>`}).join('')}<td>${t?num(t):'—'}</td><td>${dsPct(c,r)}</td></tr>`}).join('')}
-  <tr class="pc"><td class="st" colspan="2">نسبة كل نوع من إصلاحات الاستايل</td>${ts.map(x=>{const v=sum(rows,r=>+((r.c||{})[x.id])||0);return `<td>${tot?(v/tot*100).toFixed(2)+'%':'—'}</td>`}).join('')}<td>${tot?'100%':'—'}</td><td></td></tr>
-  <tr class="tot"><td class="st">إجمالي ${lab}</td><td>${prod?num(prod):'—'}</td>${ts.map(x=>`<td>${num(sum(rows,r=>+((r.c||{})[x.id])||0))}</td>`).join('')}<td>${num(tot)}</td><td>${prod?(tot/prod*100).toFixed(2)+'%':'—'}</td></tr>
-  </tbody></table>`}).join('')}
- <div class="dsp-f">نسبة الإصلاحات = إجمالي الإصلاحات ÷ إنتاج المرحلة &nbsp;·&nbsp; نسبة كل نوع = عدد النوع ÷ إجمالي إصلاحات الاستايل &nbsp;·&nbsp; إدريستيلو</div></div>`}
-function dsPNG(){const secs=dsSecs(),K=dsKPIs(secs);
- const W=2480,M=48,CW=W-2*M,C={hdr:'#0f2742',sec:'#1f4e79',head:'#24425f',zeb:'#f7f9fb',pcr:'#fdf1e3',pct:'#8a4b0f',tot:'#e8eef5',kpi:'#eef2f7',ln:'#c9d4e0',tx:'#16202b',red:'#b91c1c',mut:'#8a99a8'};
- let SW=430,PW=250,TW=290,NW=270,HH=96,SH=78,TH=96,GAP=46,TITLE=142,KPIH=96,KGAP=18,FOOT=76;
- let RH=92;if(secs.length>2){HH=84;SH=64;TH=72;GAP=30;TITLE=130;KPIH=90;RH=72}
- const rowsN=Math.max(2,sum(secs,x=>Math.max(1,x.rows.length)));
- const blocks=()=>secs.map(x=>{const rows=x.rows,ts=dsTs(x);return{c:x.c,lab:x.label,rows,ts,w:(CW-SW-PW-TW-NW)/Math.max(1,ts.length),h:SH+HH+Math.max(1,rows.length)*RH+(rows.length?RH+TH:0)}});
- let B=blocks();
- const contentH=()=>TITLE+KGAP+KPIH+40+B.reduce((a,b)=>a+b.h,0)+GAP*(B.length-1)+FOOT;
- let H=contentH()+80;
- if(H<1754){const add=Math.min(44,Math.floor((1754-H)/rowsN));if(add>0){RH+=add;B=blocks();H=contentH()+80}}
- let y0=40;if(H<1754){y0=40+Math.floor((1754-H)/2);H=1754}
+function dsBlocks(){const out=[];dsSecs().forEach(sec=>sec.rows.forEach(r=>{let ts=DS.types[sec.c];
+ if(dsHideZero){const f=ts.filter(t=>(+((r.c||{})[t.id])||0)>0);if(f.length)ts=f}
+ out.push({sec,r,ts,c:sec.c,title:'تقرير اصلاحات '+sec.stage+' ( '+(sec.c=='pant'?'بنطلون':'قميص')+' )'})}));return out}
+const dsDMY=()=>dsDate.split('-').reverse().join('-');
+function dsAutoProd(){let ch=0;DSSTAGES.forEach(st=>DSCATS.forEach(([c])=>(dsDay(st)[c]||[]).forEach(r=>{if(!(+r.prod>0)&&r.style){const p=dsProdFor(r.style,st);if(p){r.prod=p;ch=1}}})));if(ch)dsSave()}
+function dsSheet(){const B=dsBlocks();
+ return `<div class="dsp dsp2" id="dspaper">${B.length?B.map(b=>{const r=b.r,ts=b.ts,prod=+r.prod||0,tot=dsTot(b.c,r),pc=v=>prod?(v/prod*100).toFixed(2)+'%':'—';
+  return `<div class="dsm"><div class="dsm-t">${b.title}<br><span>${dsDMY()}</span></div>
+  <table><tr><th>STYLE: ${esc(String(r.style||'—').toUpperCase())}</th><th>المرحلة</th>${ts.map(t=>`<th>${esc(t.n)}</th>`).join('')}<th>الإجمالي</th></tr>
+  <tr><td rowspan="2" class="pr">${prod?num(prod):'—'}</td><th>الإجمالي</th>${ts.map(t=>`<td class="v">${num(+((r.c||{})[t.id])||0)}</td>`).join('')}<td class="v">${num(tot)}</td></tr>
+  <tr><th>النسبة من الإنتاج اليومي</th>${ts.map(t=>`<td class="v">${pc(+((r.c||{})[t.id])||0)}</td>`).join('')}<td class="v">${pc(tot)}</td></tr></table></div>`}).join(''):'<div class="dsp-empty">لا توجد استايلات مسجلة لهذا اليوم. أضف استايل واكتب أرقام العيوب.</div>'}</div>`}
+function dsPNG(){const B=dsBlocks();
+ const W=2480,M=48,CW=W-2*M,TT=170,HH=104,RH=104,GAP=44,BH=TT+HH+2*RH,SW=400,LW=340,TW=240;
+ const H=Math.max(320,40+B.length*(BH+GAP)+10);
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textBaseline='middle';x.textAlign='center';
- const F=(z,w)=>(w||'bold')+' '+z+'px Tahoma,Arial,sans-serif';
- const T=(s,cx,cy,sz,col,maxw,al)=>{s=String(s??'');x.direction=/[\u0600-\u06FF]/.test(s)?'rtl':'ltr';let z=sz;x.font=F(z);while(maxw&&x.measureText(s).width>maxw&&z>14){z--;x.font=F(z)}x.fillStyle=col;x.textAlign=al||'center';x.fillText(s,cx,cy)};
- const R=(l,t,w,h,f)=>{x.fillStyle=f;x.fillRect(l,t,w,h);x.strokeStyle=C.ln;x.lineWidth=2;x.strokeRect(l+1,t+1,w-2,h-2)};
- const HT=(s,cx,cy,w)=>{x.font=F(30);x.direction=/[\u0600-\u06FF]/.test(s)?'rtl':'ltr';const wd=s.split(' ');let a=[s];
-  if(x.measureText(s).width>w-14&&wd.length>1){let bi=1,bd=1e9;for(let i=1;i<wd.length;i++){const dd=Math.abs(wd.slice(0,i).join(' ').length-wd.slice(i).join(' ').length);if(dd<bd){bd=dd;bi=i}}a=[wd.slice(0,bi).join(' '),wd.slice(bi).join(' ')]}
-  if(a.length==1)T(a[0],cx,cy,30,'#fff',w-12);else{T(a[0],cx,cy-18,29,'#fff',w-12);T(a[1],cx,cy+18,29,'#fff',w-12)}};
- R(M,y0,CW,TITLE,C.hdr);
- T('تقرير الإصلاحات اليومي',M+CW-36,y0+TITLE/2,64,'#fff',CW-680,'right');
- T(dsTitle(secs),M+190,y0+TITLE/2-24,30,'#cbd5e1',360);
- T(dsDateStr(),M+190,y0+TITLE/2+24,36,'#e2e8f0',360);
- let y=y0+TITLE+KGAP;
- const kw=(CW-18*(K.length-1))/K.length;
- K.forEach((it,i)=>{
-  const left=M+CW-(i+1)*kw-(i*18);
-  R(left,y,kw,KPIH,C.kpi);T(it[0],left+kw/2,y+KPIH/2-24,28,C.mut,kw-20);T(it[1],left+kw/2,y+KPIH/2+24,40,C.hdr,kw-20)});
- y+=KPIH+40;
- B.forEach(b=>{const ts=b.ts,rows=b.rows;
-  R(M,y,CW,SH,C.sec);T(b.lab,M+CW/2,y+SH/2,42,'#fff',CW-40);
-  y+=SH;
-  let right=M+CW;const colw=[SW,PW,...ts.map(()=>b.w),TW,NW];
-  const hx=[];colw.forEach(w=>{right-=w;R(right,y,w,HH,C.head);hx.push(right+w/2)});
-  HT('الاستايل',hx[0],y+HH/2,SW);HT('إنتاج المرحلة',hx[1],y+HH/2,PW);ts.forEach((t,i)=>HT(t.n,hx[2+i],y+HH/2,b.w));HT('إجمالي الإصلاحات',hx[2+ts.length],y+HH/2,TW);HT('نسبة الإصلاحات',hx[3+ts.length],y+HH/2,NW);
-  y+=HH;
-  if(!rows.length){R(M,y,CW,RH,'#fff');T('لا توجد استايلات مسجلة',M+CW/2,y+RH/2,32,C.mut);y+=RH}
-  const prod=sum(rows,r=>+r.prod||0),tot=sum(rows,r=>dsTot(b.c,r));
-  rows.forEach((r,i)=>{right=M+CW;const rowy=y;
-   colw.forEach((w,j)=>{right-=w;R(right,rowy,w,RH,i%2?C.zeb:'#fff');
-    if(j==0)T(r.style||'—',right+w-18,rowy+RH/2,36,C.tx,w-24,'right');
-    else if(j==1)T(+r.prod?num(r.prod):'—',right+w/2,rowy+RH/2,34,C.tx,w-14);
-    else if(j<2+ts.length){const tid=ts[j-2].id,v=+((r.c||{})[tid])||0;const mx=Math.max(0,...ts.map(t=>+((r.c||{})[t.id])||0));
-     T(v?num(v):'—',right+w/2,rowy+RH/2,36,(v&&v==mx)?C.red:C.tx,w-14)}
-    else if(j==2+ts.length)T(num(dsTot(b.c,r)),right+w/2,rowy+RH/2,36,C.tx,w-14);
-    else T(dsPct(b.c,r),right+w/2,rowy+RH/2,34,C.tx,w-14)});
-   y+=RH});
-  if(rows.length){
-   right=M+CW;const lab=SW+PW;right-=lab;R(right,y,lab,RH,C.pcr);T('نسبة كل نوع من إصلاحات الاستايل',right+lab-18,y+RH/2,30,C.pct,lab-24,'right');
-   ts.forEach(t=>{right-=b.w;R(right,y,b.w,RH,C.pcr);const v=sum(rows,r=>+((r.c||{})[t.id])||0);T(tot?(v/tot*100).toFixed(2)+'%':'—',right+b.w/2,y+RH/2,32,C.pct,b.w-12)});
-   right-=TW;R(right,y,TW,RH,C.pcr);T(tot?'100%':'—',right+TW/2,y+RH/2,32,C.pct,TW-12);
-   right-=NW;R(right,y,NW,RH,C.pcr);y+=RH;
-   right=M+CW;colw.forEach((w,j)=>{right-=w;R(right,y,w,TH,C.tot);
-    if(j==0)T('إجمالي '+b.lab,right+w-18,y+TH/2,36,C.hdr,w-24,'right');
-    else if(j==1)T(prod?num(prod):'—',right+w/2,y+TH/2,36,C.hdr,w-14);
-    else if(j<2+ts.length)T(num(sum(rows,r=>+((r.c||{})[ts[j-2].id])||0)),right+w/2,y+TH/2,36,C.hdr,w-14);
-    else if(j==2+ts.length)T(num(tot),right+w/2,y+TH/2,36,C.hdr,w-14);
-    else T(prod?(tot/prod*100).toFixed(2)+'%':'—',right+w/2,y+TH/2,34,C.hdr,w-14)});
-   y+=TH}
-  y+=GAP});
- T('نسبة الإصلاحات = إجمالي الإصلاحات ÷ إنتاج المرحلة   ·   نسبة كل نوع = عدد النوع ÷ إجمالي إصلاحات الاستايل   ·   إدريستيلو',M+CW/2,H-46,28,C.mut,CW-40);
+ const C={mar:'#953735',beige:'#ece9dc',wh:'#fff',tx:'#1a1a1a'};
+ const F=(z)=>'bold '+z+'px Tahoma,Arial,sans-serif';
+ const T=(s,cx,cy,sz,col,maxw)=>{s=String(s??'');x.direction=/[\u0600-\u06FF]/.test(s)?'rtl':'ltr';let z=sz;x.font=F(z);while(maxw&&x.measureText(s).width>maxw&&z>14){z--;x.font=F(z)}x.fillStyle=col;x.textAlign='center';x.fillText(s,cx,cy)};
+ const R=(l,t,w,h,f)=>{x.fillStyle=f;x.fillRect(l,t,w,h);x.strokeStyle='#fff';x.lineWidth=4;x.strokeRect(l+2,t+2,w-4,h-4)};
+ const T2=(s,cx,cy,w,sz,col)=>{x.font=F(sz);x.direction=/[\u0600-\u06FF]/.test(s)?'rtl':'ltr';const wd=s.split(' ');
+  if(x.measureText(s).width<=w-16||wd.length<2){T(s,cx,cy,sz,col,w-16);return}
+  let bi=1,bd=1e9;for(let i=1;i<wd.length;i++){const d=Math.abs(wd.slice(0,i).join(' ').length-wd.slice(i).join(' ').length);if(d<bd){bd=d;bi=i}}
+  const z=Math.max(22,sz-6);T(wd.slice(0,bi).join(' '),cx,cy-z*.62,z,col,w-16);T(wd.slice(bi).join(' '),cx,cy+z*.62,z,col,w-16)};
+ if(!B.length)T('لا توجد استايلات مسجلة لهذا اليوم',W/2,H/2,44,'#888');
+ B.forEach((b,i)=>{const y0=40+i*(BH+GAP),r=b.r,ts=b.ts,prod=+r.prod||0,tot=dsTot(b.c,r),pc=v=>prod?(v/prod*100).toFixed(2)+'%':'—';
+  const dw=(CW-SW-LW-TW)/Math.max(1,ts.length);
+  R(M,y0,CW,TT,C.mar);T(b.title,M+CW/2,y0+60,62,'#fff',CW-100);T(dsDMY(),M+CW/2,y0+124,52,'#fff',CW-100);
+  const cols=[SW,LW,...ts.map(()=>dw),TW];
+  const xs=[];let right=M+CW;cols.forEach(w=>{right-=w;xs.push([right,w])});
+  const yh=y0+TT,y1=yh+HH,y2=y1+RH;
+  const hdr=['STYLE: '+String(r.style||'—').toUpperCase(),'المرحلة',...ts.map(t=>t.n),'الإجمالي'];
+  xs.forEach(([l,w],j)=>{R(l,yh,w,HH,C.mar);T2(hdr[j],l+w/2,yh+HH/2,w,40,'#fff')});
+  R(xs[0][0],y1,SW,2*RH,C.wh);T(prod?num(prod):'—',xs[0][0]+SW/2,y1+RH,64,C.tx,SW-30);
+  R(xs[1][0],y1,LW,RH,C.mar);T('الإجمالي',xs[1][0]+LW/2,y1+RH/2,42,'#fff',LW-20);
+  R(xs[1][0],y2,LW,RH,C.mar);T2('النسبة من الإنتاج اليومي',xs[1][0]+LW/2,y2+RH/2,LW,38,'#fff');
+  ts.forEach((t,k)=>{const [l,w]=xs[2+k],v=+((r.c||{})[t.id])||0;R(l,y1,w,RH,C.beige);T(num(v),l+w/2,y1+RH/2,52,C.tx,w-16);R(l,y2,w,RH,C.beige);T(pc(v),l+w/2,y2+RH/2,46,C.tx,w-16)});
+  const [tl,tw]=xs[xs.length-1];R(tl,y1,tw,RH,C.beige);T(num(tot),tl+tw/2,y1+RH/2,52,C.tx,tw-16);R(tl,y2,tw,RH,C.beige);T(pc(tot),tl+tw/2,y2+RH/2,46,C.tx,tw-16)});
  return cv}
 function dsDownload(){const cv=dsPNG();cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='repairs-summary-'+dsDate+'.png';a.click()},'image/png')}
 function dsPrint(){const cv=dsPNG();const u=cv.toDataURL('image/jpeg',.94);const w=window.open('');if(!w){alert('اسمح بالنوافذ المنبثقة');return}
@@ -523,7 +495,7 @@ function dsPrint(){const cv=dsPNG();const u=cv.toDataURL('image/jpeg',.94);const
 function dsCsv(){const rows=[['القسم','المرحلة','الاستايل','إنتاج المرحلة','إجمالي الإصلاحات','نسبة الإصلاحات']];
  dsSecs().forEach(x=>x.rows.forEach(r=>rows.push([x.lab,x.stage,r.style,r.prod,dsTot(x.c,r),dsPct(x.c,r)])));
  csv('repairs-summary-'+dsDate+'.csv',rows)}
-function ds(){if(DSPL!=dsDate){DSPL=dsDate;dsPhotosLoad()}
+function ds(){if(DSPL!=dsDate){DSPL=dsDate;dsPhotosLoad()}dsAutoProd();
  const hasAny=DSSTAGES.some(st=>DSCATS.some(([c])=>(dsDay(st)[c]||[]).length));
  return `<div class="card noprint"><h3>ملخص الإصلاحات اليومي</h3>
 <div class="tools"><label style="flex-direction:row;align-items:center;gap:6px">التاريخ <input type="date" value="${dsDate}" onchange="dsDate=this.value;render()"></label>
