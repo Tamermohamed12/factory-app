@@ -110,6 +110,25 @@ table.dse{min-width:800px}
 .dsp-empty{padding:12px;color:#8a99a8;font-size:13px;border:1px solid #d7dee6;border-top:0}
 .dsp-f{margin-top:14px;font-size:11.5px;color:#5b6b7c;line-height:1.6;text-align:center}
 @media(max-width:640px){.dsp{padding:8px}.dsp table{min-width:620px}table.dse{min-width:660px}.dsp td,.dsp th{font-size:11px;padding:4px 2px}.dsp td.st{font-size:11.5px}.dsp-t{font-size:16px}.dsp-d{font-size:12px}}
+.dstiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:8px 0 16px}
+.dstile{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card2);display:flex;flex-direction:column;gap:6px}
+.dstile.cur{border-color:var(--acc,#a855f7)}
+.dstile-h{font-weight:bold;font-size:13px}
+.dstile img{width:100%;height:130px;object-fit:cover;border-radius:6px;cursor:zoom-in;background:#fff}
+.dstile-up{display:flex;align-items:center;justify-content:center;height:130px;border:2px dashed var(--line);border-radius:6px;cursor:pointer;color:var(--mut)}
+.dstile-a{display:flex;gap:6px;flex-wrap:wrap}
+.dsstep{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 6px}
+.dsmulti{cursor:pointer;padding:8px 12px;border:1px solid var(--line);border-radius:8px}
+.dsflex{display:flex;gap:12px;align-items:flex-start}
+.dsflexm{flex:1;min-width:0}
+.dsph{width:270px;flex:none;position:sticky;top:8px}
+.dsph img{width:100%;border-radius:8px;cursor:zoom-in;background:#fff}
+.dsview{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9999;display:flex;flex-direction:column}
+.dsview-b{padding:10px;display:flex;gap:8px;justify-content:center}
+.dsview-i{flex:1;overflow:auto}
+.dsview-i img{width:100%;display:block;margin:0 auto}
+@media(max-width:800px){.dsflex{flex-direction:column}.dsph{width:100%;position:static}.dsph img{max-height:320px;object-fit:contain}}
+@media print{.dsview{display:none!important}}
 @media print{header,nav,form,.tools,button,.noprint{display:none!important}body{background:#fff}.card{background:#fff;border:0;box-shadow:none;padding:0;margin:0}}
 </style></head><body>
 <header><div class="brand"><span class="logo">إدريستيلو</span><small>نظام متابعة المخزن والإنتاج</small></div><div class="hctl"><small id="st"></small><button class="s" onclick="backup()"><svg viewBox="0 0 24 24"><path d="M11 3h2v8h3.2L12 15.2 7.8 11H11zM5 18h14v2.5H5z"/></svg>تصدير نسخة احتياطية</button> <button class="s" onclick="document.getElementById('f').click()"><svg viewBox="0 0 24 24"><path d="M11 11V4.8H7.8L12 1l4.2 3.8H13V11zM5 18h14v2.5H5z"/></svg>استيراد ملف بيانات</button> <select id="thm" onchange="setTheme(this.value)" style="min-width:0;padding:4px"><option value="purple">ثيم: بنفسجي (زي الشيت)<option value="blue">ثيم: أزرق<option value="dark">ثيم: داكن</select> <button class="s" id="lo" onclick="logout()"><svg viewBox="0 0 24 24"><path d="M10 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-8v-2h8V5h-8zM4 11h7V8.5L15 12l-4 3.5V13H4z"/></svg>خروج</button><input id="f" type="file" hidden accept=".json" onchange="restore(this)"></div></header>
@@ -335,7 +354,7 @@ let DS=(()=>{try{const j=JSON.parse(localStorage.getItem(DSKEY)||'null');return 
 let dsDate=today(),dsStage='التعبئة';
 const dsUid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const dsK=()=>dsDate+'|'+dsStage;
-function dsDay(){const k=dsK();DS.days[k]=DS.days[k]||{shirt:[],pant:[]};const d=DS.days[k];d.shirt=d.shirt||[];d.pant=d.pant||[];d.shirt.forEach(r=>r.c=r.c||{});d.pant.forEach(r=>r.c=r.c||{});return d}
+function dsDay(st){const k=dsDate+'|'+(st||dsStage);DS.days[k]=DS.days[k]||{shirt:[],pant:[]};const d=DS.days[k];d.shirt=d.shirt||[];d.pant=d.pant||[];d.shirt.forEach(r=>r.c=r.c||{});d.pant.forEach(r=>r.c=r.c||{});return d}
 function dsSave(){try{localStorage.setItem(DSKEY,JSON.stringify(DS))}catch(e){}}
 const dsTot=(c,r)=>DS.types[c].reduce((a,t)=>a+(+((r.c||{})[t.id])||0),0);
 const dsPct=(c,r)=>{const p=+r.prod||0,t=dsTot(c,r);return p?(t/p*100).toFixed(2)+'%':'—'};
@@ -366,26 +385,66 @@ function dsSync(){const d=dsDay();
   if(s)s.innerHTML='إنتاج '+num(prod)+' · إصلاحات '+num(tot)+' · نسبة '+(prod?(tot/prod*100).toFixed(2)+'%':'—')});
  const w=document.getElementById('dspaper-wrap');if(w)w.innerHTML=dsSheet()}
 function dsBlock(c,lab){const d=dsDay(),rows=d[c],ts=DS.types[c];
- return `<div class="dscat"><div class="dsh"><b>${lab}</b><span class="dsum" id="dcc_${c}"></span>
+ const ph=DSP[dsPK(dsStage,c)];return `<div class="dscat" id="dscat_${c}"><div class="dsh"><b>${lab}</b><span class="dsum" id="dcc_${c}"></span>
  <button class="s" onclick="dsAddRow('${c}')">+ استايل</button>
  <button class="s" onclick="dsFillProd('${c}')">إنتاج اليوم من التطبيق</button>
- <details class="dstypes"><summary>أنواع العيوب (${ts.length})</summary><div class="dstlist">${ts.map(t=>`<span class="dstchip"><input value="${esc(t.n)}" onchange="dsTypeRename('${c}','${t.id}',this.value)"><button class="d" onclick="dsTypeDel('${c}','${t.id}')" title="حذف">×</button></span>`).join('')}</div>
+ <details class="dstypes"><summary>أنواع العيوب (${ts.length})</summary>${c=='shirt'?'<div class="tools" style="margin:6px 0"><button class="s" onclick="dsAddSheetTypes()">إضافة أنواع ورقة القمصان الأصلية</button></div>':''}<div class="dstlist">${ts.map(t=>`<span class="dstchip"><input value="${esc(t.n)}" onchange="dsTypeRename('${c}','${t.id}',this.value)"><button class="d" onclick="dsTypeDel('${c}','${t.id}')" title="حذف">×</button></span>`).join('')}</div>
  <div class="tools" style="margin:8px 0 0"><input id="dstn_${c}" placeholder="نوع عيب جديد" style="min-width:130px"><button class="s" onclick="dsTypeAdd('${c}')">إضافة نوع</button></div></details></div>
- <div style="overflow:auto"><table class="dse"><thead><tr><th style="min-width:130px">الاستايل</th><th>إنتاج المرحلة</th>${ts.map(t=>`<th>${esc(t.n)}</th>`).join('')}<th>الإجمالي</th><th>النسبة</th><th></th></tr></thead><tbody>
+ <div class="dsflex">${ph?`<div class="dsph"><img src="${ph}" onclick="dsOpen('${dsStage}','${c}')" title="اضغط للتكبير"><div class="dstile-a"><button class="s" onclick="dsOpen('${dsStage}','${c}')">تكبير</button><button class="s" onclick="dsPhotoRot('${dsStage}','${c}').then(()=>0)">تدوير</button></div></div>`:''}<div class="dsflexm"><div style="overflow:auto"><table class="dse"><thead><tr><th style="min-width:130px">الاستايل</th><th>إنتاج المرحلة</th>${ts.map(t=>`<th>${esc(t.n)}</th>`).join('')}<th>الإجمالي</th><th>النسبة</th><th></th></tr></thead><tbody>
  ${rows.map(r=>`<tr><td><input list="dsstyles" value="${esc(r.style)}" placeholder="اسم الاستايل" style="min-width:170px" onchange="dsSetStyle('${c}','${r.id}',this.value)" style="min-width:170px"></td>
  <td><input type="number" min="0" value="${r.prod??''}" oninput="dsSet('${c}','${r.id}','prod',this.value)" style="width:80px"></td>
  ${ts.map(t=>`<td><input type="number" min="0" inputmode="numeric" value="${(r.c||{})[t.id]??''}" oninput="dsSet('${c}','${r.id}','c:${t.id}',this.value)" style="width:54px"></td>`).join('')}
  <td class="dse-t" id="dtt_${c}_${r.id}">${dsTot(c,r)?num(dsTot(c,r)):'—'}</td><td class="dse-p" id="dpp_${c}_${r.id}">${dsPct(c,r)}</td>
  <td><button class="d" onclick="dsDelRow('${c}','${r.id}')" title="حذف الاستايل">×</button></td></tr>`).join('')||`<tr><td colspan="${ts.length+5}" style="color:var(--mut)">اضغط «+ استايل» واكتب اسم الاستايل وأرقام العيوب من الورقة.</td></tr>`}
- </tbody></table></div></div>`}
+ </tbody></table></div></div></div></div>`}
+
+// ---- combined view + photos
+let dsView='all',dsHideZero=true,dsFocus='';
+const DSCATS=[['shirt','القمصان'],['pant','البنطلون']],DSSTAGES=['التعبئة','الصالة'];
+function dsSecs(){const out=[];
+ const one=st=>DSCATS.forEach(([c,lab])=>{const rows=dsDay(st)[c]||[];out.push({c,lab,rows,stage:st,label:lab})});
+ if(dsView=='all'){DSSTAGES.forEach(st=>DSCATS.forEach(([c,lab])=>{const rows=dsDay(st)[c]||[];if(rows.length)out.push({c,lab,rows,stage:st,label:lab+' — '+st})}));if(out.length)return out;out.length=0}
+ one(dsStage);return out}
+function dsTs(sec){const all=DS.types[sec.c];if(!dsHideZero)return all;const f=all.filter(t=>sum(sec.rows,r=>+((r.c||{})[t.id])||0)>0);return f.length?f:all}
+function dsKPIs(secs){const sts=[...new Set(secs.map(x=>x.stage))],items=[];
+ sts.forEach(st=>{const ss=secs.filter(x=>x.stage==st),pr=sum(ss,x=>sum(x.rows,r=>+r.prod||0)),tt=sum(ss,x=>sum(x.rows,r=>dsTot(x.c,r)));const sf=sts.length>1?' '+st:'';
+  items.push(['إجمالي الإنتاج'+sf,pr?num(pr):'—'],['إجمالي الإصلاحات'+sf,num(tt)],['نسبة الإصلاحات'+sf,pr?(tt/pr*100).toFixed(2)+'%':'—'])});return items}
+const dsTitle=secs=>[...new Set(secs.map(x=>x.stage))].length>1?'اليوم كله (التعبئة + الصالة)':'مرحلة '+dsStage;
+// photos (IndexedDB, this device only)
+let DSP={},DSPL='',_dsdb=null;
+function dsDB(){return _dsdb||(_dsdb=new Promise((ok,no)=>{try{const q=indexedDB.open('ed_ds_photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}}))}
+async function dsIdb(mode,fn){try{const db=await dsDB();return await new Promise((ok,no)=>{const tx=db.transaction('p',mode),st=tx.objectStore('p'),r=fn(st);tx.oncomplete=()=>ok(r&&r.result);tx.onerror=()=>no(tx.error)})}catch(e){return null}}
+const dsPK=(st,c)=>dsDate+'|'+st+'|'+c;
+async function dsPhotosLoad(){const d=dsDate;for(const st of DSSTAGES)for(const [c] of DSCATS){const k=dsPK(st,c);DSP[k]=(await dsIdb('readonly',o=>o.get(k)))||DSP[k]||null}
+ if(tab=='ds'&&d==dsDate)render()}
+async function dsPhotoPut(st,c,url){const k=dsPK(st,c);DSP[k]=url;await dsIdb('readwrite',o=>o.put(url,k))}
+async function dsPhotoDel(st,c){if(!confirm('حذف الصورة؟'))return;const k=dsPK(st,c);DSP[k]=null;await dsIdb('readwrite',o=>o.delete(k));render()}
+function dsImg(file,rot){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const M=1600,k=Math.min(1,M/Math.max(im.width,im.height)),w=Math.round(im.width*k),h=Math.round(im.height*k);
+ const cv=document.createElement('canvas');cv.width=rot?h:w;cv.height=rot?w:h;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);
+ if(rot){x.translate(cv.width,0);x.rotate(Math.PI/2)}x.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);ok(cv.toDataURL('image/jpeg',.78))};im.onerror=no;im.src=u})}
+async function dsPhotoUp(st,c,input){const f=input.files&&input.files[0];if(!f)return;await dsPhotoPut(st,c,await dsImg(f,false));dsStage=st;render()}
+async function dsPhotoMulti(input){const fs=[...(input.files||[])];if(!fs.length)return;const slots=[];DSSTAGES.forEach(st=>DSCATS.forEach(([c])=>{if(!DSP[dsPK(st,c)])slots.push([st,c])}));
+ let n=0;for(const f of fs){const sl=slots.shift();if(!sl){alert('كل الأماكن الأربعة ممتلئة، الصور الزيادة اتجاهلت.');break}await dsPhotoPut(sl[0],sl[1],await dsImg(f,false));n++}render()}
+async function dsPhotoRot(st,c){const k=dsPK(st,c),u=DSP[k];if(!u)return;const b=await (await fetch(u)).blob();await dsPhotoPut(st,c,await dsImg(b,true));render()}
+function dsOpen(st,c){const u=DSP[dsPK(st,c)];if(!u)return;const o=document.createElement('div');o.className='dsview noprint';o.innerHTML='<div class="dsview-b"><button class="s" id="dsvz">تكبير</button> <button class="s" id="dsvr">تدوير</button> <button class="d" id="dsvx">إغلاق ×</button></div><div class="dsview-i"><img src="'+u+'"></div>';
+ document.body.appendChild(o);const im=o.querySelector('img');let z=0;o.querySelector('#dsvx').onclick=()=>o.remove();
+ o.querySelector('#dsvz').onclick=()=>{z=(z+1)%3;im.style.width=['100%','170%','260%'][z]};
+ o.querySelector('#dsvr').onclick=async()=>{const b=await (await fetch(im.src)).blob();const n=await dsImg(b,true);im.src=n;await dsPhotoPut(st,c,n)}}
+function dsGo(st,c){dsStage=st;dsFocus=c;render();setTimeout(()=>{const e=document.getElementById('dscat_'+c);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60)}
+function dsPhotoTiles(){return `<div class="dstiles">${DSSTAGES.map(st=>DSCATS.map(([c,lab])=>{const k=dsPK(st,c),u=DSP[k],n=((DS.days[dsDate+'|'+st]||{})[c]||[]).length;
+ return `<div class="dstile ${st==dsStage?'cur':''}"><div class="dstile-h">${lab} — ${st}</div>
+ ${u?`<img src="${u}" onclick="dsOpen('${st}','${c}')" title="اضغط للتكبير"><div class="dstile-a"><button class="s" onclick="dsGo('${st}','${c}')">إدخال الأرقام${n?' ('+n+')':''}</button><button class="s" onclick="dsPhotoRot('${st}','${c}')">تدوير</button><button class="d" onclick="dsPhotoDel('${st}','${c}')">حذف</button></div>`
+ :`<label class="dstile-up">+ رفع صورة<input type="file" accept="image/*" hidden onchange="dsPhotoUp('${st}','${c}',this)"></label><div class="dstile-a"><button class="s" onclick="dsGo('${st}','${c}')">إدخال بدون صورة</button></div>`}</div>`}).join('')).join('')}</div>`}
+const DSSHIRT=['اوفر كتف','اوفر كم','اوفر جنب','تركيب اللياقة','رد اللياقة','تركيب الأساور','ثني الذيل','تركيب التيكت','الباندا','شيمة الكتف','شيمة الكم','السفره','الجيوب','عراوي (تعبئة)','زراير (تعبئة)','الفارماتورات (تعبئة)','درجة ثانية','سلسال جنب','غرز جسم','تشطيب','ميتو'];
+function dsAddSheetTypes(){DSSHIRT.forEach(n=>{if(!DS.types.shirt.find(t=>t.n.trim()==n))DS.types.shirt.push({id:dsUid(),n})});dsSave();render()}
 function dsDateStr(){return dsDate.replace(/-/g,'/')}
 function dsKPI(){const d=dsDay(),pr=sum(['shirt','pant'],c=>sum(d[c]||[],r=>+r.prod||0)),tt=sum(['shirt','pant'],c=>sum(d[c]||[],r=>dsTot(c,r)));
  return{prod:pr,tot:tt,pct:pr?(tt/pr*100).toFixed(2)+'%':'—'}}
-function dsSheet(){const d=dsDay(),cats=[['shirt','القمصان'],['pant','البنطلون']],k=dsKPI();
+function dsSheet(){const secs=dsSecs(),K=dsKPIs(secs);
  return `<div class="dsp" id="dspaper">
- <div class="dsp-h"><div class="dsp-t">تقرير الإصلاحات اليومي</div><div class="dsp-d">مرحلة ${dsStage} — ${dsDateStr()}</div></div>
- <div class="dsp-k"><span>إجمالي الإنتاج <b>${k.prod?num(k.prod):'—'}</b></span><span>إجمالي الإصلاحات <b>${num(k.tot)}</b></span><span>نسبة الإصلاحات <b>${k.pct}</b></span></div>
- ${cats.map(([c,lab])=>{const ts=DS.types[c],rows=d[c]||[];
+ <div class="dsp-h"><div class="dsp-t">تقرير الإصلاحات اليومي</div><div class="dsp-d">${dsTitle(secs)} — ${dsDateStr()}</div></div>
+ <div class="dsp-k">${K.map(k=>`<span>${k[0]} <b>${k[1]}</b></span>`).join('')}</div>
+ ${secs.map(sec=>{const c=sec.c,lab=sec.label,rows=sec.rows,ts=dsTs(sec);
   if(!rows.length)return `<div class="dsp-s">${lab}</div><div class="dsp-empty">لا توجد استايلات مسجلة في ${lab} لهذا اليوم.</div>`;
   const prod=sum(rows,r=>+r.prod||0),tot=sum(rows,r=>dsTot(c,r));
   return `<div class="dsp-s">${lab}</div><table>
@@ -396,12 +455,12 @@ function dsSheet(){const d=dsDay(),cats=[['shirt','القمصان'],['pant','ا�
   <tr class="tot"><td class="st">إجمالي ${lab}</td><td>${prod?num(prod):'—'}</td>${ts.map(x=>`<td>${num(sum(rows,r=>+((r.c||{})[x.id])||0))}</td>`).join('')}<td>${num(tot)}</td><td>${prod?(tot/prod*100).toFixed(2)+'%':'—'}</td></tr>
   </tbody></table>`}).join('')}
  <div class="dsp-f">نسبة الإصلاحات = إجمالي الإصلاحات ÷ إنتاج المرحلة &nbsp;·&nbsp; نسبة كل نوع = عدد النوع ÷ إجمالي إصلاحات الاستايل &nbsp;·&nbsp; إدريستيلو</div></div>`}
-function dsPNG(){const d=dsDay(),cats=[['shirt','القمصان'],['pant','البنطلون']],K=dsKPI();
+function dsPNG(){const secs=dsSecs(),K=dsKPIs(secs);
  const W=2480,M=48,CW=W-2*M,C={hdr:'#0f2742',sec:'#1f4e79',head:'#24425f',zeb:'#f7f9fb',pcr:'#fdf1e3',pct:'#8a4b0f',tot:'#e8eef5',kpi:'#eef2f7',ln:'#c9d4e0',tx:'#16202b',red:'#b91c1c',mut:'#8a99a8'};
- const SW=430,PW=250,TW=290,NW=270,HH=96,SH=78,TH=96,GAP=46,TITLE=142,KPIH=96,KGAP=18,FOOT=76;
- let RH=92;
- const rowsN=Math.max(2,sum(cats,c=>Math.max(1,(d[c[0]]||[]).length)));
- const blocks=()=>cats.map(([c,lab])=>{const rows=d[c]||[];return{c,lab,rows,w:(CW-SW-PW-TW-NW)/Math.max(1,DS.types[c].length),h:SH+HH+Math.max(1,rows.length)*RH+(rows.length?RH+TH:0)}});
+ let SW=430,PW=250,TW=290,NW=270,HH=96,SH=78,TH=96,GAP=46,TITLE=142,KPIH=96,KGAP=18,FOOT=76;
+ let RH=92;if(secs.length>2){HH=84;SH=64;TH=72;GAP=30;TITLE=130;KPIH=90;RH=72}
+ const rowsN=Math.max(2,sum(secs,x=>Math.max(1,x.rows.length)));
+ const blocks=()=>secs.map(x=>{const rows=x.rows,ts=dsTs(x);return{c:x.c,lab:x.label,rows,ts,w:(CW-SW-PW-TW-NW)/Math.max(1,ts.length),h:SH+HH+Math.max(1,rows.length)*RH+(rows.length?RH+TH:0)}});
  let B=blocks();
  const contentH=()=>TITLE+KGAP+KPIH+40+B.reduce((a,b)=>a+b.h,0)+GAP*(B.length-1)+FOOT;
  let H=contentH()+80;
@@ -417,15 +476,15 @@ function dsPNG(){const d=dsDay(),cats=[['shirt','القمصان'],['pant','ال�
   if(a.length==1)T(a[0],cx,cy,30,'#fff',w-12);else{T(a[0],cx,cy-18,29,'#fff',w-12);T(a[1],cx,cy+18,29,'#fff',w-12)}};
  R(M,y0,CW,TITLE,C.hdr);
  T('تقرير الإصلاحات اليومي',M+CW-36,y0+TITLE/2,64,'#fff',CW-680,'right');
- T('مرحلة '+dsStage,M+190,y0+TITLE/2-24,30,'#cbd5e1',360);
+ T(dsTitle(secs),M+190,y0+TITLE/2-24,30,'#cbd5e1',360);
  T(dsDateStr(),M+190,y0+TITLE/2+24,36,'#e2e8f0',360);
  let y=y0+TITLE+KGAP;
- const kw=(CW-36)/3;
- [['إجمالي الإنتاج',K.prod?num(K.prod):'—'],['إجمالي الإصلاحات',num(K.tot)],['نسبة الإصلاحات',K.pct]].forEach((it,i)=>{
+ const kw=(CW-18*(K.length-1))/K.length;
+ K.forEach((it,i)=>{
   const left=M+CW-(i+1)*kw-(i*18);
   R(left,y,kw,KPIH,C.kpi);T(it[0],left+kw/2,y+KPIH/2-24,28,C.mut,kw-20);T(it[1],left+kw/2,y+KPIH/2+24,40,C.hdr,kw-20)});
  y+=KPIH+40;
- B.forEach(b=>{const ts=DS.types[b.c],rows=b.rows;
+ B.forEach(b=>{const ts=b.ts,rows=b.rows;
   R(M,y,CW,SH,C.sec);T(b.lab,M+CW/2,y+SH/2,42,'#fff',CW-40);
   y+=SH;
   let right=M+CW;const colw=[SW,PW,...ts.map(()=>b.w),TW,NW];
@@ -461,18 +520,27 @@ function dsPNG(){const d=dsDay(),cats=[['shirt','القمصان'],['pant','ال�
 function dsDownload(){const cv=dsPNG();cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='repairs-summary-'+dsDate+'.png';a.click()},'image/png')}
 function dsPrint(){const cv=dsPNG();const u=cv.toDataURL('image/jpeg',.94);const w=window.open('');if(!w){alert('اسمح بالنوافذ المنبثقة');return}
  w.document.write('<title>ملخص الإصلاحات '+dsDate+'</title><style>@page{size:A4 landscape;margin:6mm}html,body{margin:0;height:100%}body{display:flex;align-items:center;justify-content:center}img{max-width:100%;max-height:100%;object-fit:contain}</style><img src="'+u+'" onload="setTimeout(function(){print()},350)">');w.document.close()}
-function dsCsv(){const d=dsDay(),rows=[['القسم','الاستايل','إنتاج المرحلة','إجمالي الإصلاحات','نسبة الإصلاحات']];
- ['shirt','pant'].forEach(c=>{const lab=c=='shirt'?'القمصان':'البنطلون';(d[c]||[]).forEach(r=>{rows.push([lab,r.style,r.prod,dsTot(c,r),dsPct(c,r)])})});
+function dsCsv(){const rows=[['القسم','المرحلة','الاستايل','إنتاج المرحلة','إجمالي الإصلاحات','نسبة الإصلاحات']];
+ dsSecs().forEach(x=>x.rows.forEach(r=>rows.push([x.lab,x.stage,r.style,r.prod,dsTot(x.c,r),dsPct(x.c,r)])));
  csv('repairs-summary-'+dsDate+'.csv',rows)}
-function ds(){return `<div class="card noprint"><h3>ملخص الإصلاحات — إدخال الأرقام</h3>
+function ds(){if(DSPL!=dsDate){DSPL=dsDate;dsPhotosLoad()}
+ const hasAny=DSSTAGES.some(st=>DSCATS.some(([c])=>(dsDay(st)[c]||[]).length));
+ return `<div class="card noprint"><h3>ملخص الإصلاحات اليومي</h3>
 <div class="tools"><label style="flex-direction:row;align-items:center;gap:6px">التاريخ <input type="date" value="${dsDate}" onchange="dsDate=this.value;render()"></label>
-<label style="flex-direction:row;align-items:center;gap:6px">المرحلة <select onchange="dsStage=this.value;render()">${['التعبئة','الصالة'].map(s=>`<option ${s==dsStage?'selected':''}>${s}</option>`).join('')}</select></label>
-<span style="color:var(--mut);font-size:12.5px">اكتب عدد كل نوع عيب من الورقة — الإجماليات والنسب بتتحسب لوحدها.</span></div>
+<span style="color:var(--mut);font-size:12.5px">١) ارفع صور الورق ٢) اكتب إجمالي كل صف (والاستايل والإنتاج) وانت شايف الصورة ٣) الورقة المجمعة تحت جاهزة للتحميل والطباعة.</span></div>
+<div class="dsstep"><b>١ — صور ورق اليوم</b> <label class="s dsmulti">رفع كذا صورة مرة واحدة<input type="file" accept="image/*" multiple hidden onchange="dsPhotoMulti(this)"></label>
+<span style="color:var(--mut);font-size:12px">الصور الجماعية بتتوزع بالترتيب على الأماكن الفاضية (تعبئة قمصان، تعبئة بنطلون، صالة قمصان، صالة بنطلون). ولو الترتيب غلط ارفع كل صورة في مكانها.</span></div>
+${dsPhotoTiles()}
+<div class="dsstep"><b>٢ — إدخال الأرقام</b>
+<label style="flex-direction:row;align-items:center;gap:6px">المرحلة <select onchange="dsStage=this.value;render()">${DSSTAGES.map(s=>`<option ${s==dsStage?'selected':''}>${s}</option>`).join('')}</select></label></div>
 ${dsBlock('shirt','القمصان')}${dsBlock('pant','البنطلون')}
 <datalist id="dsstyles">${[...new Set(D.styles.map(s=>s.style).filter(Boolean))].map(s=>`<option>${esc(s)}</option>`).join('')}</datalist>
-<div class="tools" style="margin-top:6px"><button class="p" onclick="dsDownload()">تحميل الورقة كصورة</button><button class="s" onclick="dsPrint()">طباعة</button><button class="s" onclick="dsCsv()">تصدير Excel</button></div>
-<div style="margin-top:8px;color:var(--mut);font-size:12px">الأرقام محفوظة على هذا الجهاز فقط.</div></div>
-<div class="card"><h3>الورقة النهائية</h3><div id="dspaper-wrap">${dsSheet()}</div></div>`}
+<div style="margin-top:8px;color:var(--mut);font-size:12px">الأرقام والصور محفوظة على هذا الجهاز فقط.</div></div>
+<div class="card"><h3>٣ — الورقة النهائية</h3>
+<div class="tools noprint"><label style="flex-direction:row;align-items:center;gap:6px">العرض <select onchange="dsView=this.value;render()"><option value="all" ${dsView=='all'?'selected':''}>اليوم كله (كل المراحل والأقسام اللي فيها أرقام)</option><option value="stage" ${dsView=='stage'?'selected':''}>المرحلة المختارة فقط (${dsStage})</option></select></label>
+<label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" ${dsHideZero?'checked':''} onchange="dsHideZero=this.checked;render()" style="width:auto"> إخفاء العيوب اللي أرقامها صفر</label>
+<button class="p" onclick="dsDownload()">تحميل الورقة كصورة</button><button class="s" onclick="dsPrint()">طباعة</button><button class="s" onclick="dsCsv()">تصدير Excel</button></div>
+<div id="dspaper-wrap">${dsSheet()}</div></div>`}
 function render(){if(CLOUD&&!sess){document.getElementById('nav').innerHTML='';document.getElementById('main').innerHTML=loginPage();document.querySelectorAll('header button').forEach(b=>b.style.display='none');return}document.querySelectorAll('header button').forEach(b=>b.style.display='');document.getElementById('lo').style.display=CLOUD?'':'none';nav();document.getElementById('main').innerHTML=({wh,pr,st,run,pl,sp,df,ds})[tab]();banner()}
 start();
 </script></body></html>
