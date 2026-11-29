@@ -139,6 +139,9 @@ table.dse{min-width:800px}
 .dsp .dsm td.v{background:#ece9dc!important}
 .dsm td.pr{background:#fff;font-size:26px;border:2px solid #fff}
 .dsp2 .dsp-empty{border:0}
+.dsnote{background:rgba(250,204,21,.12);border:1px solid #f59e0b;border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:13px}.dsread{display:flex;gap:6px;flex-wrap:wrap}.dsread input{flex:1;min-width:90px}
+tr.dsrev td{background:rgba(250,204,21,.07)}
+table.dse input.dsfl{background:#fde68a;color:#111;border-color:#f59e0b}
 @media print{header,nav,form,.tools,button,.noprint{display:none!important}body{background:#fff}.card{background:#fff;border:0;box-shadow:none;padding:0;margin:0}}
 </style></head><body>
 <header><div class="brand"><span class="logo">إدريستيلو</span><small>نظام متابعة المخزن والإنتاج</small></div><div class="hctl"><small id="st"></small><button class="s" onclick="backup()"><svg viewBox="0 0 24 24"><path d="M11 3h2v8h3.2L12 15.2 7.8 11H11zM5 18h14v2.5H5z"/></svg>تصدير نسخة احتياطية</button> <button class="s" onclick="document.getElementById('f').click()"><svg viewBox="0 0 24 24"><path d="M11 11V4.8H7.8L12 1l4.2 3.8H13V11zM5 18h14v2.5H5z"/></svg>استيراد ملف بيانات</button> <select id="thm" onchange="setTheme(this.value)" style="min-width:0;padding:4px"><option value="purple">ثيم: بنفسجي (زي الشيت)<option value="blue">ثيم: أزرق<option value="dark">ثيم: داكن</select> <button class="s" id="lo" onclick="logout()"><svg viewBox="0 0 24 24"><path d="M10 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-8v-2h8V5h-8zM4 11h7V8.5L15 12l-4 3.5V13H4z"/></svg>خروج</button><input id="f" type="file" hidden accept=".json" onchange="restore(this)"></div></header>
@@ -372,7 +375,7 @@ const dsPctN=(c,r)=>{const p=+r.prod||0,t=dsTot(c,r);return p?t/p*100:null};
 function dsProdFor(style,st){const s=L(style);if(!s)return'';const k=(st||dsStage)=='التعبئة'?'pack':'sew';
  const v=sum(D.prod.filter(p=>p.date==dsDate&&L(p.style)==s),p=>p[k]);return v>0?v:''}
 function dsSet(c,id,f,v){const r=(dsDay()[c]||[]).find(x=>x.id==id);if(!r)return;
- if(f.indexOf('c:')==0)r.c[f.slice(2)]=(+v||0);else r[f]=v;
+ if(f.indexOf('c:')==0){r.c[f.slice(2)]=(+v||0);if(r.fl)delete r.fl[f.slice(2)]}else r[f]=v;
  dsSave();dsSync()}
 function dsSetStyle(c,id,v){const r=(dsDay()[c]||[]).find(x=>x.id==id);if(!r)return;r.style=v;
  if(!(+r.prod>0)){const p=dsProdFor(v);if(p)r.prod=p}
@@ -400,12 +403,12 @@ function dsBlock(c,lab){const d=dsDay(),rows=d[c],ts=DS.types[c];
  <button class="s" onclick="dsFillProd('${c}')">إنتاج اليوم من التطبيق</button>
  <details class="dstypes"><summary>أنواع العيوب (${ts.length})</summary>${c=='shirt'?'<div class="tools" style="margin:6px 0"><button class="s" onclick="dsAddSheetTypes()">إضافة أنواع ورقة القمصان الأصلية</button></div>':''}<div class="dstlist">${ts.map(t=>`<span class="dstchip"><input value="${esc(t.n)}" onchange="dsTypeRename('${c}','${t.id}',this.value)"><button class="d" onclick="dsTypeDel('${c}','${t.id}')" title="حذف">×</button></span>`).join('')}</div>
  <div class="tools" style="margin:8px 0 0"><input id="dstn_${c}" placeholder="نوع عيب جديد" style="min-width:130px"><button class="s" onclick="dsTypeAdd('${c}')">إضافة نوع</button></div></details></div>
- <div class="dsflex">${ph?`<div class="dsph"><img src="${ph}" onclick="dsOpen('${dsStage}','${c}')" title="اضغط للتكبير"><div class="dstile-a"><button class="s" onclick="dsOpen('${dsStage}','${c}')">تكبير</button><button class="s" onclick="dsPhotoRot('${dsStage}','${c}').then(()=>0)">تدوير</button></div></div>`:''}<div class="dsflexm"><div style="overflow:auto"><table class="dse"><thead><tr><th style="min-width:130px">الاستايل</th><th>إنتاج المرحلة</th>${ts.map(t=>`<th>${esc(t.n)}</th>`).join('')}<th>الإجمالي</th><th>النسبة</th><th></th></tr></thead><tbody>
- ${rows.map(r=>`<tr><td><input list="dsstyles" value="${esc(r.style)}" placeholder="اسم الاستايل" style="min-width:170px" onchange="dsSetStyle('${c}','${r.id}',this.value)" style="min-width:170px"></td>
+ <div class="dsflex">${ph?`<div class="dsph"><img src="${ph}" onclick="dsOpen('${dsStage}','${c}')" title="اضغط للتكبير"><div class="dstile-a"><button class="s" onclick="dsOpen('${dsStage}','${c}')">تكبير</button><button class="s" onclick="dsPhotoRot('${dsStage}','${c}').then(()=>0)">تدوير</button></div></div>`:''}<div class="dsflexm">${rows.some(r=>r.rev)?`<div class="dsnote">اتقرأت من الصورة. راجع الأرقام قصاد الصورة (الخانات الصفرا مش متأكد منها) وعدّل لو في غلط، وبعدين: <button class="p" onclick="dsOkAll('${c}')">تمت المراجعة</button></div>`:''}<div style="overflow:auto"><table class="dse"><thead><tr><th style="min-width:130px">الاستايل</th><th>إنتاج المرحلة</th>${ts.map(t=>`<th>${esc(t.n)}</th>`).join('')}<th>الإجمالي</th><th>النسبة</th><th></th></tr></thead><tbody>
+ ${rows.map(r=>`<tr class="${r.rev?'dsrev':''}"><td><input list="dsstyles" value="${esc(r.style)}" placeholder="اسم الاستايل" style="min-width:170px" onchange="dsSetStyle('${c}','${r.id}',this.value)" style="min-width:170px"></td>
  <td><input type="number" min="0" value="${r.prod??''}" oninput="dsSet('${c}','${r.id}','prod',this.value)" style="width:80px"></td>
- ${ts.map(t=>`<td><input type="number" min="0" inputmode="numeric" value="${(r.c||{})[t.id]??''}" oninput="dsSet('${c}','${r.id}','c:${t.id}',this.value)" style="width:54px"></td>`).join('')}
+ ${ts.map(t=>`<td><input type="number" min="0" inputmode="numeric" class="${(r.fl||{})[t.id]?'dsfl':''}" value="${(r.c||{})[t.id]??''}" oninput="dsSet('${c}','${r.id}','c:${t.id}',this.value)" style="width:54px"></td>`).join('')}
  <td class="dse-t" id="dtt_${c}_${r.id}">${dsTot(c,r)?num(dsTot(c,r)):'—'}</td><td class="dse-p" id="dpp_${c}_${r.id}">${dsPct(c,r)}</td>
- <td><button class="d" onclick="dsDelRow('${c}','${r.id}')" title="حذف الاستايل">×</button></td></tr>`).join('')||`<tr><td colspan="${ts.length+5}" style="color:var(--mut)">اضغط «+ استايل» واكتب اسم الاستايل وأرقام العيوب من الورقة.</td></tr>`}
+ <td>${r.rev?`<button class="p" onclick="dsOk('${c}','${r.id}')" title="اتقرأ من الصورة، راجع الأرقام وبعدين اضغط">تمت المراجعة</button> `:''}<button class="d" onclick="dsDelRow('${c}','${r.id}')" title="حذف الاستايل">×</button></td></tr>`).join('')||`<tr><td colspan="${ts.length+5}" style="color:var(--mut)">اضغط «+ استايل» واكتب اسم الاستايل وأرقام العيوب من الورقة.</td></tr>`}
  </tbody></table></div></div></div></div>`}
 
 // ---- combined view + photos
@@ -443,10 +446,42 @@ function dsOpen(st,c){const u=DSP[dsPK(st,c)];if(!u)return;const o=document.crea
 function dsGo(st,c){dsStage=st;dsFocus=c;render();setTimeout(()=>{const e=document.getElementById('dscat_'+c);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60)}
 function dsPhotoTiles(){return `<div class="dstiles">${DSSTAGES.map(st=>DSCATS.map(([c,lab])=>{const k=dsPK(st,c),u=DSP[k],n=((DS.days[dsDate+'|'+st]||{})[c]||[]).length;
  return `<div class="dstile ${st==dsStage?'cur':''}"><div class="dstile-h">${lab} — ${st}</div>
- ${u?`<img src="${u}" onclick="dsOpen('${st}','${c}')" title="اضغط للتكبير"><div class="dstile-a"><button class="s" onclick="dsGo('${st}','${c}')">إدخال الأرقام${n?' ('+n+')':''}</button><button class="s" onclick="dsPhotoRot('${st}','${c}')">تدوير</button><button class="d" onclick="dsPhotoDel('${st}','${c}')">حذف</button></div>`
+ ${u?`<img src="${u}" onclick="dsOpen('${st}','${c}')" title="اضغط للتكبير"><div class="dstile-a"><button class="s" onclick="dsGo('${st}','${c}')">إدخال الأرقام${n?' ('+n+')':''}</button><button class="s" onclick="dsPhotoRot('${st}','${c}')">تدوير</button><button class="d" onclick="dsPhotoDel('${st}','${c}')">حذف</button></div>
+ <div class="dsread"><input placeholder="اكتب الاستايل" list="dsstyles" value="${esc(DSSTY[k]||'')}" oninput="DSSTY['${k}']=this.value"><button class="p" id="dsrb_${st}_${c}" onclick="dsRead('${st}','${c}')">قراءة تلقائية للورقة</button></div>`
  :`<label class="dstile-up">+ رفع صورة<input type="file" accept="image/*" hidden onchange="dsPhotoUp('${st}','${c}',this)"></label><div class="dstile-a"><button class="s" onclick="dsGo('${st}','${c}')">إدخال بدون صورة</button></div>`}</div>`}).join('')).join('')}</div>`}
 const DSSHIRT=['اوفر كتف','اوفر كم','اوفر جنب','تركيب اللياقة','رد اللياقة','تركيب الأساور','ثني الذيل','تركيب التيكت','الباندا','شيمة الكتف','شيمة الكم','السفره','الجيوب','عراوي (تعبئة)','زراير (تعبئة)','الفارماتورات (تعبئة)','درجة ثانية','سلسال جنب','غرز جسم','تشطيب','ميتو'];
 function dsAddSheetTypes(){DSSHIRT.forEach(n=>{if(!DS.types.shirt.find(t=>t.n.trim()==n))DS.types.shirt.push({id:dsUid(),n})});dsSave();render()}
+// ---- automatic reading of a sheet photo (Supabase Edge Function read-defect-sheet; vision key stays server-side)
+let DSSTY={};
+const dsNorm=x=>String(x||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\u0621-\u064Aa-z0-9]/gi,'').toLowerCase();
+function dsMatch(c,n){const a=dsNorm(n);if(!a)return null;const T=DS.types[c];return T.find(t=>dsNorm(t.n)==a)||T.find(t=>{const b=dsNorm(t.n);return b&&(b.includes(a)||a.includes(b))})||null}
+function dsOk(c,id){const r=(dsDay()[c]||[]).find(x=>x.id==id);if(!r)return;r.rev=0;r.fl={};dsSave();render()}
+function dsOkAll(c){(dsDay()[c]||[]).forEach(r=>{r.rev=0;r.fl={}});dsSave();render()}
+function dsUnrev(){let n=0;DSSTAGES.forEach(st=>DSCATS.forEach(([c])=>(dsDay(st)[c]||[]).forEach(r=>{if(r.rev)n++})));return n}
+function dsGate(){const n=dsUnrev();return !n||confirm('في '+n+' استايل اتقرأ تلقائيًا من الصورة ولسه ما اتراجعش (الخانات الصفرا). تكمل بالرقم ده؟')}
+async function dsRead(st,c){const k=dsPK(st,c),u=DSP[k],style=(DSSTY[k]||'').trim();
+ if(!u)return;if(!style){alert('اكتب اسم الاستايل الأول.');return}
+ if(!CFG.SUPABASE_URL){alert('القراءة التلقائية متاحة بس على الموقع الأساسي (مش الوضع التجريبي).');return}
+ const b=document.getElementById('dsrb_'+st+'_'+c);if(b){b.disabled=true;b.textContent='جاري القراءة...'}
+ try{const tk=await token();
+  const r=await fetch(CFG.SUPABASE_URL+'/functions/v1/read-defect-sheet',{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.SUPABASE_ANON_KEY||'',Authorization:'Bearer '+tk},
+   body:JSON.stringify({image:u.split(',')[1],mime:'image/jpeg',stage:st,category:c,rowNames:DS.types[c].map(t=>t.n)})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||!j.result)throw new Error(j.error||('http '+r.status));
+  dsApplyRead(st,c,style,j.result);dsStage=st;render();
+ }catch(e){alert('تعذرت القراءة التلقائية: '+e.message+'\nتقدر تكتب الأرقام بإيدك جنب الصورة.');if(b){b.disabled=false;b.textContent='قراءة تلقائية للورقة'}}}
+function dsApplyRead(st,c,style,res){const day=dsDay(st);let r=day[c].find(x=>L(x.style)==L(style));
+ if(!r){r={id:dsUid(),style,prod:'',c:{}};day[c].push(r)}
+ r.fl={};r.c=r.c||{};const pr=+res.production>0?+res.production:0;
+ if(pr)r.prod=pr;else if(!(+r.prod>0)){const p=dsProdFor(style,st);if(p)r.prod=p}
+ (res.rows||[]).forEach(x=>{const n=String(x.name||'').trim();if(!n)return;
+  const hasT=x.total!==null&&x.total!==undefined&&x.total!==''&&!isNaN(+x.total),hasC=x.tally_count!==null&&x.tally_count!==undefined&&!isNaN(+x.tally_count);
+  const v=hasT?+x.total:hasC?+x.tally_count:NaN;if(!(v>=0))return;
+  let t=dsMatch(c,n);if(!t){t={id:dsUid(),n};DS.types[c].push(t)}
+  r.c[t.id]=v;
+  if(!hasT||x.confidence=='low'||(hasT&&hasC&&Math.abs(+x.total-+x.tally_count)>3))r.fl[t.id]=1});
+ r.rev=1;dsSave()}
+
 function dsDateStr(){return dsDate.replace(/-/g,'/')}
 function dsKPI(){const d=dsDay(),pr=sum(['shirt','pant'],c=>sum(d[c]||[],r=>+r.prod||0)),tt=sum(['shirt','pant'],c=>sum(d[c]||[],r=>dsTot(c,r)));
  return{prod:pr,tot:tt,pct:pr?(tt/pr*100).toFixed(2)+'%':'—'}}
@@ -489,8 +524,8 @@ function dsPNG(){const B=dsBlocks();
   ts.forEach((t,k)=>{const [l,w]=xs[2+k],v=+((r.c||{})[t.id])||0;R(l,y1,w,RH,C.beige);T(num(v),l+w/2,y1+RH/2,52,C.tx,w-16);R(l,y2,w,RH,C.beige);T(pc(v),l+w/2,y2+RH/2,46,C.tx,w-16)});
   const [tl,tw]=xs[xs.length-1];R(tl,y1,tw,RH,C.beige);T(num(tot),tl+tw/2,y1+RH/2,52,C.tx,tw-16);R(tl,y2,tw,RH,C.beige);T(pc(tot),tl+tw/2,y2+RH/2,46,C.tx,tw-16)});
  return cv}
-function dsDownload(){const cv=dsPNG();cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='repairs-summary-'+dsDate+'.png';a.click()},'image/png')}
-function dsPrint(){const cv=dsPNG();const u=cv.toDataURL('image/jpeg',.94);const w=window.open('');if(!w){alert('اسمح بالنوافذ المنبثقة');return}
+function dsDownload(){if(!dsGate())return;const cv=dsPNG();cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='repairs-summary-'+dsDate+'.png';a.click()},'image/png')}
+function dsPrint(){if(!dsGate())return;const cv=dsPNG();const u=cv.toDataURL('image/jpeg',.94);const w=window.open('');if(!w){alert('اسمح بالنوافذ المنبثقة');return}
  w.document.write('<title>ملخص الإصلاحات '+dsDate+'</title><style>@page{size:A4 landscape;margin:6mm}html,body{margin:0;height:100%}body{display:flex;align-items:center;justify-content:center}img{max-width:100%;max-height:100%;object-fit:contain}</style><img src="'+u+'" onload="setTimeout(function(){print()},350)">');w.document.close()}
 function dsCsv(){const rows=[['القسم','المرحلة','الاستايل','إنتاج المرحلة','إجمالي الإصلاحات','نسبة الإصلاحات']];
  dsSecs().forEach(x=>x.rows.forEach(r=>rows.push([x.lab,x.stage,r.style,r.prod,dsTot(x.c,r),dsPct(x.c,r)])));
