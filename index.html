@@ -1,38 +1,66 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>إدريستيلو - متابعة المخزن والإنتاج</title>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="%23e50914"/><text x="32" y="45" font-size="36" font-weight="900" font-family="Arial" fill="white" text-anchor="middle">E</text></svg>'><title>إدريستيلو - متابعة المخزن والإنتاج</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f7f4f8;color:#222;font-size:14px}
-header{background:#481347;color:#fff;padding:10px 20px;display:flex;justify-content:space-between;align-items:center}
-nav{display:flex;gap:2px;background:#632E62;padding:0 10px;flex-wrap:wrap}
-nav button{background:none;border:0;color:#eae5eb;padding:11px 14px;font-size:14px;cursor:pointer}
-nav button.on{background:#f7f4f8;color:#481347;font-weight:bold}
-main{padding:16px}.card{background:#fff;border-radius:8px;padding:14px;margin-bottom:14px;box-shadow:0 1px 3px #0002}
-form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}label{display:flex;flex-direction:column;font-size:12px;gap:3px}
-input,select{padding:6px;border:1px solid #bbb;border-radius:5px;font-size:14px;min-width:100px}
-button.p{background:#762FB0;color:#fff;border:0;padding:8px 18px;border-radius:5px;cursor:pointer}
-button.s{background:#eae5eb;border:0;padding:6px 10px;border-radius:5px;cursor:pointer}
-button.d{background:#c0392b;color:#fff;border:0;padding:3px 8px;border-radius:4px;cursor:pointer}
-table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #e3e6ea;padding:5px 7px;text-align:right}
-th{background:#eae5eb;color:#481347;position:sticky;top:0}h3{margin:0 0 10px}.tools{display:flex;gap:8px;margin-bottom:10px;align-items:center;flex-wrap:wrap}
-.in{color:#1a8a3a}.out{color:#c0392b}.warn{background:#fdecea;color:#b02a1c;font-weight:bold;border-radius:4px;padding:2px 6px}.ok{color:#1a8a3a}
-.bar{background:#e3e6ea;border-radius:6px;height:9px;width:80px;display:inline-block}.bar i{display:block;height:9px;background:#2e9e5b;border-radius:6px}
-.scroll{max-height:520px;overflow:auto}.kpis{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}.kpi{background:#eae5eb;border-radius:8px;padding:10px 16px}.kpi b{display:block;font-size:20px}
+*{box-sizing:border-box}
+:root{--bg:#141414;--card:#1f1f1f;--card2:#262626;--line:#383838;--txt:#e8e8e8;--mut:#b3b3b3;--acc:#e50914;--acc2:#f6121d;--hdr:#0a0a0a;--okc:#46d369;--bad:#ff6b6b}
+html[data-th=purple]{--bg:#181221;--card:#221a2e;--card2:#2b2139;--line:#413150;--acc:#b366e0;--acc2:#c990ef;--hdr:#130a1d}
+html[data-th=blue]{--bg:#0e1722;--card:#16222f;--card2:#1d2d3e;--line:#2d4459;--acc:#4d9fff;--acc2:#75b4ff;--hdr:#0a121b}
+body{margin:0;font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:14px}
+header{background:var(--hdr);border-bottom:1px solid var(--line);padding:10px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand .logo{color:var(--acc);font-size:24px;font-weight:900;letter-spacing:.5px}
+.brand>small{color:var(--mut);font-size:12px}
+.hctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hctl>small{color:var(--okc);font-size:11px}
+.hctl button{display:inline-flex;align-items:center;gap:6px}
+.hctl button svg{width:15px;height:15px;fill:currentColor}
+nav{display:flex;gap:2px;background:var(--hdr);padding:0 12px;overflow-x:auto;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;color:var(--mut);padding:12px 14px;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:7px;border-bottom:3px solid transparent;font-family:inherit;white-space:nowrap}
+nav button svg{width:17px;height:17px;fill:currentColor}
+nav button:hover{color:#fff}
+nav button.on{color:#fff;font-weight:bold;border-bottom-color:var(--acc)}
+main{padding:18px}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px;box-shadow:0 4px 18px #0005}
+.card:hover{box-shadow:0 8px 26px #0007}
+form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}label{display:flex;flex-direction:column;font-size:12px;gap:3px;color:var(--mut)}
+input,select{padding:7px 9px;border:1px solid var(--line);border-radius:6px;font-size:14px;min-width:100px;background:var(--bg);color:var(--txt);font-family:inherit}
+input:focus,select:focus{outline:none;border-color:var(--acc)}
+button.p{background:var(--acc);color:#fff;border:0;padding:8px 18px;border-radius:6px;cursor:pointer;font-weight:bold;font-family:inherit}
+button.p:hover{background:var(--acc2)}
+button.s{background:var(--card2);color:var(--txt);border:1px solid var(--line);padding:6px 10px;border-radius:6px;cursor:pointer;font-family:inherit}
+button.s:hover{border-color:var(--mut)}
+button.d{background:#3a1518;color:var(--bad);border:1px solid #5c2027;padding:3px 8px;border-radius:4px;cursor:pointer}
+table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right}
+th{background:var(--card2);color:var(--txt);position:sticky;top:0}
+tr:hover td{background:#ffffff08}
+h3{margin:0 0 12px;font-size:16px;padding-inline-start:10px;border-inline-start:4px solid var(--acc)}
+.tools{display:flex;gap:8px;margin-bottom:10px;align-items:center;flex-wrap:wrap}
+.in{color:var(--okc)}.out{color:var(--bad)}.warn{background:#e5091422;color:var(--bad);font-weight:bold;border-radius:4px;padding:2px 6px}.ok{color:var(--okc)}
+.bar{background:#3a3a3a;border-radius:6px;height:9px;width:80px;display:inline-block}.bar i{display:block;height:9px;background:var(--acc);border-radius:6px}
+.scroll{max-height:520px;overflow:auto}.kpis{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.kpi{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 16px;display:flex;align-items:center;gap:10px;color:var(--mut)}
+.kpi b{display:block;font-size:20px;color:#fff}
+.kpi svg{width:22px;height:22px;fill:var(--acc);flex:none}
 td input{min-width:60px;width:80px;padding:3px}
-.rep{border:2px solid #74419e;border-radius:6px;overflow:auto;background:#fff}
+.rep{border:2px solid #74419e;border-radius:6px;overflow:auto;background:#fff;color:#222}
 .rep .tt{background:#74419e;color:#fff;font-weight:bold;font-size:22px;text-align:center;padding:10px}
 .rep .dt{text-align:center;font-weight:bold;font-size:20px;padding:8px;color:#222}
 .rep table th{background:#4362a4;color:#fff;text-align:center;font-size:14px;position:static}
 .rep table td{text-align:center;font-weight:bold;border:1px solid #d9d4dc}
+.rep table tr:hover td{background:inherit}
 .rep table tr.t td,.rep table tr.t th{background:#eae5eb;color:#481347;font-size:15px}
 .rep h4{background:#762fb0;color:#fff;margin:0;padding:8px;text-align:center}
-html[data-th=blue] body{background:#f3f5f8}html[data-th=blue] header{background:#1f3a5f}html[data-th=blue] nav{background:#2c4f7c}html[data-th=blue] nav button{color:#cfe0f5}html[data-th=blue] nav button.on{background:#f3f5f8;color:#1f3a5f}html[data-th=blue] button.p{background:#1f3a5f}html[data-th=blue] th{background:#eef2f7;color:#222}html[data-th=blue] .kpi,html[data-th=blue] button.s{background:#e5e9ef}
-html[data-th=dark] body{background:#1b1420;color:#eee}html[data-th=dark] .card,html[data-th=dark] .rep{background:#271c2e;color:#eee}html[data-th=dark] header{background:#2d0f2c}html[data-th=dark] nav{background:#3d1d3c}html[data-th=dark] nav button.on{background:#1b1420;color:#fff}html[data-th=dark] th{background:#3d2c45;color:#f0e6f5}html[data-th=dark] td{border-color:#3d2c45}html[data-th=dark] input,html[data-th=dark] select{background:#1b1420;color:#eee;border-color:#555}html[data-th=dark] .kpi,html[data-th=dark] button.s{background:#3d2c45;color:#eee}html[data-th=dark] .rep table td{border-color:#4a3a52}html[data-th=dark] .rep .dt{color:#eee}
-html[data-th=dark] .rep table th{background:#4362a4;color:#fff}html[data-th=dark] .rep table tr.t td,html[data-th=dark] .rep table tr.t th{background:#eae5eb;color:#481347}
+html[data-th=dark] .rep{background:#271c2e;color:#eee}
+html[data-th=dark] .rep .dt{color:#eee}
+html[data-th=dark] .rep table th{background:#4362a4;color:#fff}
+html[data-th=dark] .rep table td{border-color:#4a3a52}
+html[data-th=dark] .rep table tr.t td,html[data-th=dark] .rep table tr.t th{background:#eae5eb;color:#481347}
 table.big th,table.big td{font-size:17px!important;padding:8px 10px}
 .rep table th{font-size:16px}
-@media print{header,nav,form,.tools,button,.noprint{display:none!important}}
+.loginbrand{text-align:center;font-size:44px;font-weight:900;color:var(--acc);margin:70px auto 20px;letter-spacing:1px}
+@media(max-width:640px){main{padding:10px}.brand .logo{font-size:20px}nav button{padding:10px 10px;font-size:13px}th,td{padding:5px 5px;font-size:13px}.loginbrand{font-size:34px;margin:50px auto 16px}}
+@media print{header,nav,form,.tools,button,.noprint{display:none!important}body{background:#fff}.card{background:#fff;border:0;box-shadow:none;padding:0;margin:0}}
 </style></head><body>
-<header><b>إدريستيلو - نظام متابعة المخزن والإنتاج</b><span><small id="st" style="margin-inline-end:10px"></small><button class="s" onclick="backup()">تصدير نسخة احتياطية</button> <button class="s" onclick="document.getElementById('f').click()">استيراد ملف بيانات</button> <select id="thm" onchange="setTheme(this.value)" style="min-width:0;padding:4px"><option value="purple">ثيم: بنفسجي (زي الشيت)<option value="blue">ثيم: أزرق<option value="dark">ثيم: داكن</select> <button class="s" id="lo" onclick="logout()">خروج</button><input id="f" type="file" hidden accept=".json" onchange="restore(this)"></span></header>
+<header><div class="brand"><span class="logo">إدريستيلو</span><small>نظام متابعة المخزن والإنتاج</small></div><div class="hctl"><small id="st"></small><button class="s" onclick="backup()"><svg viewBox="0 0 24 24"><path d="M11 3h2v8h3.2L12 15.2 7.8 11H11zM5 18h14v2.5H5z"/></svg>تصدير نسخة احتياطية</button> <button class="s" onclick="document.getElementById('f').click()"><svg viewBox="0 0 24 24"><path d="M11 11V4.8H7.8L12 1l4.2 3.8H13V11zM5 18h14v2.5H5z"/></svg>استيراد ملف بيانات</button> <select id="thm" onchange="setTheme(this.value)" style="min-width:0;padding:4px"><option value="purple">ثيم: بنفسجي (زي الشيت)<option value="blue">ثيم: أزرق<option value="dark">ثيم: داكن</select> <button class="s" id="lo" onclick="logout()"><svg viewBox="0 0 24 24"><path d="M10 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-8v-2h8V5h-8zM4 11h7V8.5L15 12l-4 3.5V13H4z"/></svg>خروج</button><input id="f" type="file" hidden accept=".json" onchange="restore(this)"></div></header>
 <nav id="nav"></nav><main id="main"></main>
 <script src="config.js"></script>
 <script>
@@ -62,6 +90,13 @@ async function run_(fn){try{await fn();online=true}catch(e){if(e.message=='auth'
 async function refresh(){try{D=await backend.loadAll();online=true}catch(e){if(e.message=='auth'){return}online=false}banner()}
 function banner(){const b=document.getElementById('st');if(b)b.textContent=CLOUD?(online?'● متصل - البيانات محفوظة على السيرفر':'● غير متصل'):'وضع تجريبي: البيانات على هذا الجهاز فقط'}
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const ICONS={
+wh:'<svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7l9-5zm0 2.2L5.6 8 12 11.8 18.4 8 12 4.2zM4.5 9.5l6.5 3.7v6.6l-6.5-3.6V9.5zm15 0v6.7L13 19.8v-6.6l6.5-3.7z"/></svg>',
+pr:'<svg viewBox="0 0 24 24"><path d="M2 21V10l5 3.2v-3.2l5 3.2v-3.2l5 3.2V21H2zm2-2h3v-3H4v3zm5 0h3v-3H9v3zm5 0h3v-3h-3v3z"/></svg>',
+st:'<svg viewBox="0 0 24 24"><path d="M9 3 4 6.2l2 3 2-1V21h8V8.2l2 1 2-3L15 3a3 3 0 0 1-6 0z"/></svg>',
+run:'<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2 5.8 6.5 4.2-6.5 4.2V7.8z"/></svg>',
+pl:'<svg viewBox="0 0 24 24"><path d="M7 2h2v3H7zM15 2h2v3h-2zM5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm0 5v9h14v-9H5z"/></svg>',
+sp:'<svg viewBox="0 0 24 24"><path d="M2 5h12v8H2zM14 8h4.2L21 11.2V13h-7zM7 15.5A2 2 0 1 0 7 19.5 2 2 0 0 0 7 15.5zM16.5 15.5A2 2 0 1 0 16.5 19.5 2 2 0 0 0 16.5 15.5z"/></svg>'};
 const tabs=[['wh','المخزن'],['pr','الإنتاج اليومي'],['st','ملخص الاستايلات'],['run','الاستايلات الشغالة وإنتاج اليوم'],['pl','خطة الخطوط'],['sp','الموردين']];
 let tab='wh',pd=today(),q='',onlyLow=false,sup='';
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -71,7 +106,7 @@ const L=s=>String(s||'').trim().toLowerCase();
 const skey=s=>s.po+'|'+s.style+'|'+s.color;
 const sname=s=>s.style+' / '+s.color+(s.po?' ('+s.po+')':'');
 const find=(k,v)=>D[k].find(x=>x.id==v);
-function nav(){document.getElementById('nav').innerHTML=tabs.map(t=>`<button class="${t[0]==tab?'on':''}" onclick="tab='${t[0]}';q='';render()">${t[1]}</button>`).join('')}
+function nav(){document.getElementById('nav').innerHTML=tabs.map(t=>`<button class="${t[0]==tab?'on':''}" onclick="tab='${t[0]}';q='';render()">${ICONS[t[0]]||''}<span>${t[1]}</span></button>`).join('')}
 function csv(name,rows){const t='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=name;a.click()}
 function setq(v){q=v;render();const e=document.getElementById('q');if(e){e.focus();e.setSelectionRange(v.length,v.length)}}
 const search=()=>`<input id="q" placeholder="بحث..." value="${esc(q)}" oninput="setq(this.value)">`;
@@ -86,7 +121,7 @@ return `<div class="card"><h3>تسجيل حركة مخزن</h3><form onsubmit="a
 <label>الصنف<input name="item" list="items" required><datalist id="items">${D.items.map(i=>`<option>${esc(i.name)}`).join('')}</datalist></label>
 <label>الكمية<input type="number" step="any" name="qty" required></label>
 <label>المورد / الجهة المستلمة<input name="party"></label><label>رقم الإذن<input name="permit" size=8></label><label>ملاحظات<input name="note"></label><label>السعر<input type="number" step="any" name="price" style="min-width:70px"></label><button class="p">حفظ</button></form></div>
-<div class="card"><div class="kpis"><div class="kpi">عدد الأصناف<b>${s.length}</b></div><div class="kpi">أصناف تحتاج طلب<b class="${low?'out':''}">${low}</b></div><div class="kpi">حركات<b>${D.mov.length}</b></div></div>
+<div class="card"><div class="kpis"><div class="kpi"><svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7l9-5zm0 2.2L5.6 8 12 11.8 18.4 8 12 4.2zM4.5 9.5l6.5 3.7v6.6l-6.5-3.6V9.5zm15 0v6.7L13 19.8v-6.6l6.5-3.7z"/></svg><span>عدد الأصناف<b>${s.length}</b></span></div><div class="kpi"><svg viewBox="0 0 24 24"><path d="M12 2 1.5 21h21L12 2zm0 5.5L18.5 19h-13L12 7.5zM11 11h2v4h-2zM11 16.2h2v2h-2z"/></svg><span>أصناف تحتاج طلب<b class="${low?'out':''}">${low}</b></span></div><div class="kpi"><svg viewBox="0 0 24 24"><path d="M4 5h16v2.2H4zM4 10.9h16v2.2H4zM4 16.8h16V19H4z"/></svg><span>حركات<b>${D.mov.length}</b></span></div></div>
 <div class="tools">${search()} <label style="flex-direction:row;align-items:center"><input type="checkbox" ${onlyLow?'checked':''} onchange="onlyLow=this.checked;render()" style="min-width:0"> تحتاج طلب فقط</label>
 <button class="s" onclick="csv('stock.csv',[['الصنف','الوحدة','وارد','صادر','الرصيد','حد الطلب'],...stock().map(r=>[r.name,r.unit,r.in,r.out,r.bal,r.reorder])])">تصدير Excel</button></div>
 <h3>رصيد المخزن</h3><div class="scroll"><table><tr><th>الصنف<th>الوحدة<th>وارد<th>صادر<th>الرصيد<th>حد إعادة الطلب<th>الحالة</tr>${rows.map(r=>`<tr><td>${esc(r.name)}<td>${esc(r.unit)}<td>${num(r.in)}<td>${num(r.out)}<td><b>${num(r.bal)}</b><td><input type="number" value="${r.reorder}" onchange="setReorder('${esc(r.name).replace(/'/g,"\\'")}',this.value)"><td>${r.low?'<span class="warn">يحتاج طلب</span>':'<span class="ok">متوفر</span>'}</tr>`).join('')}</table></div></div>
@@ -205,7 +240,7 @@ function restore(inp){const f=inp.files[0];if(!f)return;const r=new FileReader()
 async function login(e){e.preventDefault();const o=fd(e);const r=await fetch(CFG.SUPABASE_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:CFG.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:o.email,password:o.password})});if(!r.ok){document.getElementById('err').textContent='بيانات الدخول غير صحيحة';return}setSess(await r.json());sess.email=o.email;localStorage.setItem('ed_sess',JSON.stringify(sess));await start()}
 function logout(){sess=null;localStorage.removeItem('ed_sess');D={items:[],mov:[],prod:[],styles:[],plan:[],inv:[]};render()}
 async function start(){if(CLOUD&&!sess){render();return}await refresh();render()}
-function loginPage(){return `<div class="card" style="max-width:380px;margin:60px auto"><h3>تسجيل الدخول</h3><form onsubmit="login(event)" style="flex-direction:column;align-items:stretch"><label>البريد الإلكتروني<input name="email" type="email" required></label><label>كلمة السر<input name="password" type="password" required></label><button class="p">دخول</button><div id="err" class="out"></div></form></div>`}
+function loginPage(){return `<div class="loginbrand">إدريستيلو</div><div class="card" style="max-width:380px;margin:0 auto"><h3>تسجيل الدخول</h3><form onsubmit="login(event)" style="flex-direction:column;align-items:stretch"><label>البريد الإلكتروني<input name="email" type="email" required></label><label>كلمة السر<input name="password" type="password" required></label><button class="p">دخول</button><div id="err" class="out"></div></form></div>`}
 setInterval(()=>{if(CLOUD&&sess&&document.visibilityState=='visible'){const a=document.activeElement;if(a&&/INPUT|SELECT/.test(a.tagName)&&a.id!='q')return;refresh().then(render)}},20000);
 function render(){if(CLOUD&&!sess){document.getElementById('nav').innerHTML='';document.getElementById('main').innerHTML=loginPage();document.querySelectorAll('header button').forEach(b=>b.style.display='none');return}document.querySelectorAll('header button').forEach(b=>b.style.display='');document.getElementById('lo').style.display=CLOUD?'':'none';nav();document.getElementById('main').innerHTML=({wh,pr,st,run,pl,sp})[tab]();banner()}
 start();
