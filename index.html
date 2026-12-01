@@ -143,8 +143,30 @@ table.dse{min-width:800px}
 tr.dsrev td{background:rgba(250,204,21,.07)}
 table.dse input.dsfl{background:#fde68a;color:#111;border-color:#f59e0b}
 @media print{header,nav,form,.tools,button,.noprint{display:none!important}body{background:#fff}.card{background:#fff;border:0;box-shadow:none;padding:0;margin:0}}
+
+.setm{position:relative}.setm summary{list-style:none;cursor:pointer;padding:6px 12px;border-radius:6px;background:var(--card2);border:1px solid var(--line);color:var(--txt)}.setm summary::-webkit-details-marker{display:none}
+.setp{position:absolute;inset-inline-end:0;top:38px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:210px;z-index:50;box-shadow:0 10px 30px #000a}
+.setp button{justify-content:flex-start}
+nav{gap:0;align-items:stretch}
+nav .grp{display:flex;align-items:center;gap:0;padding:0 4px;border-inline-start:1px solid var(--line)}
+nav .grp:first-child{border:0}
+nav .gl{font-size:10.5px;color:var(--mut);opacity:.7;padding:0 8px;writing-mode:horizontal-tb;white-space:nowrap}
+.dbh{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px}.dbh h2{margin:0;font-size:20px}.dbh small{color:var(--mut)}
+.dbk{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.dbc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;border-inline-start:4px solid var(--acc)}
+.dbc span{color:var(--mut);font-size:12.5px;display:block}.dbc b{display:block;font-size:26px;color:#fff;margin:4px 0 2px}.dbc em{font-style:normal;font-size:12.5px}
+.dbc.warn2{border-inline-start-color:var(--bad)}.dbc.good{border-inline-start-color:var(--okc)}
+.dbg{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+@media(max-width:900px){.dbk{grid-template-columns:repeat(2,1fr)}.dbg{grid-template-columns:1fr}}
+.dbg .card{margin-bottom:0}.dbg>div{display:flex;flex-direction:column;gap:16px}
+.dbl{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-bottom:6px;flex-wrap:wrap}.dbl i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:4px}
+.dbr{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}.dbr:last-child{border:0}
+.dbr .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dbr .v{font-weight:bold;white-space:nowrap}
+.dbr .bar{width:90px;flex:none}
+.dbe{color:var(--mut);padding:8px 0}
+@media(max-width:640px){.dbc b{font-size:22px}nav .gl{display:none}.setp{inset-inline-end:auto;inset-inline-start:0}}
 </style></head><body>
-<header><div class="brand"><span class="logo">إدريستيلو</span><small>نظام متابعة المخزن والإنتاج</small></div><div class="hctl"><small id="st"></small><button class="s" onclick="backup()"><svg viewBox="0 0 24 24"><path d="M11 3h2v8h3.2L12 15.2 7.8 11H11zM5 18h14v2.5H5z"/></svg>تصدير نسخة احتياطية</button> <button class="s" onclick="document.getElementById('f').click()"><svg viewBox="0 0 24 24"><path d="M11 11V4.8H7.8L12 1l4.2 3.8H13V11zM5 18h14v2.5H5z"/></svg>استيراد ملف بيانات</button> <select id="thm" onchange="setTheme(this.value)" style="min-width:0;padding:4px"><option value="purple">ثيم: بنفسجي (زي الشيت)<option value="blue">ثيم: أزرق<option value="dark">ثيم: داكن</select> <button class="s" id="lo" onclick="logout()"><svg viewBox="0 0 24 24"><path d="M10 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-8v-2h8V5h-8zM4 11h7V8.5L15 12l-4 3.5V13H4z"/></svg>خروج</button><input id="f" type="file" hidden accept=".json" onchange="restore(this)"></div></header>
+<header><div class="brand"><span class="logo">إدريستيلو</span><small>نظام متابعة المخزن والإنتاج</small></div><div class="hctl"><small id="st"></small><details class="setm"><summary class="s">⚙ الإعدادات</summary><div class="setp"><button class="s" onclick="backup()"><svg viewBox="0 0 24 24"><path d="M11 3h2v8h3.2L12 15.2 7.8 11H11zM5 18h14v2.5H5z"/></svg>تصدير نسخة احتياطية</button> <button class="s" onclick="document.getElementById('f').click()"><svg viewBox="0 0 24 24"><path d="M11 11V4.8H7.8L12 1l4.2 3.8H13V11zM5 18h14v2.5H5z"/></svg>استيراد ملف بيانات</button> <select id="thm" onchange="setTheme(this.value)" style="min-width:0;padding:4px"><option value="purple">ثيم: بنفسجي (زي الشيت)<option value="blue">ثيم: أزرق<option value="dark">ثيم: داكن</select> <button class="s" id="lo" onclick="logout()"><svg viewBox="0 0 24 24"><path d="M10 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-8v-2h8V5h-8zM4 11h7V8.5L15 12l-4 3.5V13H4z"/></svg>خروج</button><input id="f" type="file" hidden accept=".json" onchange="restore(this)"></div></details></div></header>
 <nav id="nav"></nav><main id="main"></main>
 <script src="config.js"></script>
 <script>
@@ -175,6 +197,7 @@ async function refresh(){try{D=await backend.loadAll();online=true}catch(e){if(e
 function banner(){const b=document.getElementById('st');if(b)b.textContent=CLOUD?(online?'● متصل - البيانات محفوظة على السيرفر':'● غير متصل'):'وضع تجريبي: البيانات على هذا الجهاز فقط'}
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const ICONS={
+db:'<svg viewBox="0 0 24 24"><path d="M3 3h8v10H3zM13 3h8v6h-8zM13 11h8v10h-8zM3 15h8v6H3z"/></svg>',
 df:'<svg viewBox="0 0 24 24"><path d="M4 4h16v16H4V4zm2 2v12h12V6H6zm2 8 3-4 2 2.5 1.5-2L17 14H8z"/></svg>',
 ds:'<svg viewBox="0 0 24 24"><path d="M3 4h18v2H3zM3 9h12v2H3zM3 14h18v2H3zM3 19h8v2H3z"/></svg>',
 wh:'<svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7l9-5zm0 2.2L5.6 8 12 11.8 18.4 8 12 4.2zM4.5 9.5l6.5 3.7v6.6l-6.5-3.6V9.5zm15 0v6.7L13 19.8v-6.6l6.5-3.7z"/></svg>',
@@ -183,8 +206,9 @@ st:'<svg viewBox="0 0 24 24"><path d="M9 3 4 6.2l2 3 2-1V21h8V8.2l2 1 2-3L15 3a3
 run:'<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2 5.8 6.5 4.2-6.5 4.2V7.8z"/></svg>',
 pl:'<svg viewBox="0 0 24 24"><path d="M7 2h2v3H7zM15 2h2v3h-2zM5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm0 5v9h14v-9H5z"/></svg>',
 sp:'<svg viewBox="0 0 24 24"><path d="M2 5h12v8H2zM14 8h4.2L21 11.2V13h-7zM7 15.5A2 2 0 1 0 7 19.5 2 2 0 0 0 7 15.5zM16.5 15.5A2 2 0 1 0 16.5 19.5 2 2 0 0 0 16.5 15.5z"/></svg>'};
-const tabs=[['wh','المخزن'],['pr','الإنتاج اليومي'],['st','ملخص الاستايلات'],['run','الاستايلات الشغالة وإنتاج اليوم'],['pl','خطة الخطوط'],['sp','الموردين'],['ds','ملخص الإصلاحات']];
-let tab='wh',pd=today(),q='',onlyLow=false,sup='';
+const tabs=[['db','لوحة المتابعة'],['pr','الإنتاج اليومي'],['run','الاستايلات الشغالة'],['st','ملخص الاستايلات'],['pl','خطة الخطوط'],['wh','المخزن'],['sp','الموردين'],['ds','ملخص الإصلاحات']];
+const GROUPS=[['',['db']],['الإنتاج',['pr','run','st','pl']],['المخزن والموردين',['wh','sp']],['الجودة',['ds']]];
+let tab='db',pd=today(),q='',onlyLow=false,sup='';
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const sum=(a,f)=>a.reduce((x,y)=>x+(+f(y)||0),0);
 const num=x=>(+x||0).toLocaleString('en-US');
@@ -192,7 +216,7 @@ const L=s=>String(s||'').trim().toLowerCase();
 const skey=s=>s.po+'|'+s.style+'|'+s.color;
 const sname=s=>s.style+' / '+s.color+(s.po?' ('+s.po+')':'');
 const find=(k,v)=>D[k].find(x=>x.id==v);
-function nav(){document.getElementById('nav').innerHTML=tabs.map(t=>`<button class="${t[0]==tab?'on':''}" onclick="tab='${t[0]}';q='';render()">${ICONS[t[0]]||''}<span>${t[1]}</span></button>`).join('')}
+function nav(){const T=Object.fromEntries(tabs);document.getElementById('nav').innerHTML=GROUPS.map(g=>`<div class="grp">${g[0]?`<span class="gl">${g[0]}</span>`:''}${g[1].map(k=>`<button class="${k==tab?'on':''}" onclick="tab='${k}';q='';render()">${ICONS[k]||''}<span>${T[k]}</span></button>`).join('')}</div>`).join('')}
 function csv(name,rows){const t='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=name;a.click()}
 function setq(v){q=v;render();const e=document.getElementById('q');if(e){e.focus();e.setSelectionRange(v.length,v.length)}}
 const search=()=>`<input id="q" placeholder="بحث..." value="${esc(q)}" oninput="setq(this.value)">`;
@@ -307,6 +331,50 @@ function pl(){return `<div class="card"><h3>إضافة للخطة</h3><form onsu
 <div class="card"><h3>خطة خطوط الإنتاج (الانتهاء المتوقع بدون أيام الجمعة)</h3><table><tr><th>الخط<th>الاستايل<th>اللون<th>الكمية<th>البدء<th>المعدل اليومي<th>أيام العمل<th>الانتهاء المتوقع<th>الحالة<th></tr>${[...D.plan].sort((a,b)=>a.line.localeCompare(b.line)||a.start.localeCompare(b.start)).map(p=>{const dn=p.rate?Math.ceil(p.qty/p.rate):0;return `<tr><td>${esc(p.line)}<td>${esc(p.style)}<td>${esc(p.color)}<td>${num(p.qty)}<td>${p.start}<td>${p.rate}<td>${dn}<td>${dn&&p.start?wd(p.start,dn):''}<td><select onchange="setPlan(${p.id},this.value)">${['لم يبدأ','جاري التنفيذ','مكتمل'].map(s=>`<option ${s==p.status?'selected':''}>${s}`).join('')}</select><td><button class="d" onclick="del('plan',${p.id})">حذف</button></tr>`}).join('')}</table></div>`}
 function addPlan(e){const o=fd(e);o.qty=+o.qty;o.rate=+o.rate;o.status='لم يبدأ';run_(()=>backend.create('plan',o))}
 function setPlan(id,v){const p=find('plan',id);p.status=v;run_(()=>backend.update('plan',p))}
+
+// ---- dashboard
+function dbSvg(days){const W=720,H=210,pl=8,pb=26,pt=10,bw=W/days.length,mx=Math.max(1,...days.flatMap(d=>[d.cut,d.sew,d.pack]));
+ const col={cut:'#4d9fff',sew:'#f59e0b',pack:'#46d369'};let o=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">`;
+ for(let i=0;i<=3;i++){const y=pt+(H-pb-pt)*i/3;o+=`<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="#ffffff18"/><text x="${W-2}" y="${y-2}" font-size="10" fill="#aaa" text-anchor="end">${num(Math.round(mx*(3-i)/3))}</text>`}
+ days.forEach((d,i)=>{const x0=W-(i+1)*bw+bw*.12,w=bw*.76/3;['cut','sew','pack'].forEach((k,j)=>{const h=(H-pb-pt)*d[k]/mx;o+=`<rect x="${x0+j*w}" y="${H-pb-h}" width="${w-1}" height="${h}" rx="2" fill="${col[k]}"/>`});
+  o+=`<text x="${W-(i+.5)*bw}" y="${H-8}" font-size="10" fill="#aaa" text-anchor="middle">${d.date.slice(8)}</text>`});
+ return o+'</svg>'}
+function db(){
+ const P=D.prod,dates=[...new Set(P.map(p=>p.date))].sort(),last=dates[dates.length-1];
+ if(!last)return `<div class="card"><h3>لوحة المتابعة</h3><div class="dbe">لا توجد بيانات إنتاج بعد. سجّلي أول يوم من تبويب "الإنتاج اليومي".</div></div>`;
+ const agg=r=>({cut:sum(r,p=>p.cut),sew:sum(r,p=>p.sew),pack:sum(r,p=>p.pack)});
+ const day=agg(P.filter(p=>p.date==last));
+ const prevD=dates[dates.length-2],pd_=prevD?agg(P.filter(p=>p.date==prevD)):null;
+ const ym=last.slice(0,7),pdt=new Date(ym+'-01T00:00:00Z');pdt.setUTCMonth(pdt.getUTCMonth()-1);const pym=pdt.toISOString().slice(0,7);
+ const mo=agg(P.filter(p=>p.date.startsWith(ym))),pmo=agg(P.filter(p=>p.date.startsWith(pym)));
+ const mdays=new Set(P.filter(p=>p.date.startsWith(ym)).map(p=>p.date)).size,pmdays=new Set(P.filter(p=>p.date.startsWith(pym)).map(p=>p.date)).size;
+ const chg=(a,b)=>b?`<em class="${a>=b?'ok':'out'}">${a>=b?'▲':'▼'} ${Math.abs((a-b)/b*100).toFixed(1)}% عن الشهر السابق</em>`:'<em style="color:var(--mut)">—</em>';
+ const dchg=(a,b)=>b==null?'':`<em class="${a>=b?'ok':'out'}">${a>=b?'▲':'▼'} ${num(Math.abs(a-b))} عن اليوم السابق</em>`;
+ const sk=stock(),low=sk.filter(r=>r.low);
+ const runs=D.styles.filter(s=>!s.done&&P.some(p=>p.po==s.po&&p.style==s.style&&p.color==s.color));
+ const dup=D.inv.reduce((a,i)=>a+Math.max(0,itot(i)-(+i.paid||0)),0);
+ const pls={};D.plan.forEach(p=>pls[p.status]=(pls[p.status]||0)+1);
+ const d14=dates.slice(-14).reverse().map(d=>({date:d,...agg(P.filter(p=>p.date==d))}));
+ const waiting=mo.sew-mo.pack;
+ const runRows=runs.map(s=>{const t=tot(s),pc=s.poqty?Math.min(100,t.pack/s.poqty*100):0;return{n:s.style+' / '+s.color,pc,t,s}}).sort((a,b)=>b.pc-a.pc).slice(0,8);
+ return `<div class="dbh"><h2>لوحة المتابعة</h2><small>آخر يوم مسجل: ${last}</small></div>
+<div class="dbk">
+<div class="dbc"><span>قص اليوم</span><b>${num(day.cut)}</b>${dchg(day.cut,pd_&&pd_.cut)}</div>
+<div class="dbc"><span>خياطة (صالة) اليوم</span><b>${num(day.sew)}</b>${dchg(day.sew,pd_&&pd_.sew)}</div>
+<div class="dbc good"><span>تعبئة اليوم</span><b>${num(day.pack)}</b>${dchg(day.pack,pd_&&pd_.pack)}</div>
+<div class="dbc"><span>خياطة الشهر (${mdays} يوم)</span><b>${num(mo.sew)}</b>${chg(mo.sew,pmo.sew)}</div>
+<div class="dbc"><span>تعبئة الشهر</span><b>${num(mo.pack)}</b>${chg(mo.pack,pmo.pack)}</div>
+<div class="dbc ${waiting>0?'warn2':'good'}"><span>مخيط ومستني تعبئة (الشهر)</span><b>${num(Math.abs(waiting))}</b><em style="color:var(--mut)">متوسط الخياطة اليومي ${num(mdays?Math.round(mo.sew/mdays):0)}</em></div>
+<div class="dbc ${low.length?'warn2':'good'}"><span>أصناف تحت حد الطلب</span><b>${low.length}</b><em style="color:var(--mut)">من ${sk.length} صنف</em></div>
+<div class="dbc"><span>مستحقات الموردين</span><b>${num(Math.round(dup))}</b><em style="color:var(--mut)">المتبقي غير المدفوع</em></div>
+</div>
+<div class="dbg"><div>
+<div class="card"><h3>آخر ${d14.length} يوم إنتاج</h3><div class="dbl"><span><i style="background:#4d9fff"></i>قص</span><span><i style="background:#f59e0b"></i>خياطة</span><span><i style="background:#46d369"></i>تعبئة</span></div>${dbSvg(d14)}</div>
+<div class="card"><h3>الاستايلات الشغالة (نسبة التعبئة من الكمية)</h3>${runRows.length?runRows.map(r=>`<div class="dbr"><span class="n">${esc(r.n)}</span><span class="bar"><i style="width:${r.pc}%"></i></span><span class="v">${r.pc.toFixed(0)}%</span><small style="color:var(--mut)">${num(r.t.pack)} / ${num(r.s.poqty)}</small></div>`).join(''):'<div class="dbe">لا توجد استايلات شغالة.</div>'}<div class="tools" style="margin:10px 0 0"><button class="s" onclick="tab='run';render()">كل الاستايلات الشغالة</button></div></div>
+</div><div>
+<div class="card"><h3>المخزن: أقل الأصناف</h3>${low.length?low.sort((a,b)=>a.bal/(a.reorder||1)-b.bal/(b.reorder||1)).slice(0,8).map(r=>`<div class="dbr"><span class="n">${esc(r.name)}</span><span class="v out">${num(r.bal)}</span><small style="color:var(--mut)">الحد ${num(r.reorder)}</small></div>`).join(''):'<div class="dbe ok">كل الأصناف فوق حد الطلب.</div>'}<div class="tools" style="margin:10px 0 0"><button class="s" onclick="tab='wh';onlyLow=true;render()">فتح المخزن</button></div></div>
+<div class="card"><h3>خطة الخطوط</h3>${Object.keys(pls).length?['جاري التنفيذ','لم يبدأ','مكتمل'].concat(Object.keys(pls).filter(k=>!['جاري التنفيذ','لم يبدأ','مكتمل'].includes(k))).filter(k=>pls[k]).map(k=>`<div class="dbr"><span class="n">${esc(k)}</span><span class="v">${pls[k]}</span></div>`).join(''):'<div class="dbe">لا توجد خطة.</div>'}</div>
+</div></div>`}
 // ---- suppliers
 const itot=i=>i.qty*i.price;
 function sp(){const names=[...new Set(D.inv.map(i=>i.supplier))];const rows=D.inv.filter(i=>(!sup||i.supplier==sup)).filter(m(q));
@@ -529,6 +597,6 @@ ${dsBlock('shirt','القمصان')}${dsBlock('pant','البنطلون')}
 <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" ${dsHideZero?'checked':''} onchange="dsHideZero=this.checked;render()" style="width:auto"> إخفاء العيوب اللي أرقامها صفر</label>
 <button class="p" onclick="dsDownload()">تحميل الورقة كصورة</button><button class="s" onclick="dsPrint()">طباعة</button><button class="s" onclick="dsCsv()">تصدير Excel</button></div>
 <div id="dspaper-wrap">${dsSheet()}</div></div>`}
-function render(){if(CLOUD&&!sess){document.getElementById('nav').innerHTML='';document.getElementById('main').innerHTML=loginPage();document.querySelectorAll('header button').forEach(b=>b.style.display='none');return}document.querySelectorAll('header button').forEach(b=>b.style.display='');document.getElementById('lo').style.display=CLOUD?'':'none';nav();document.getElementById('main').innerHTML=({wh,pr,st,run,pl,sp,ds})[tab]();banner()}
+function render(){if(CLOUD&&!sess){document.getElementById('nav').innerHTML='';document.getElementById('main').innerHTML=loginPage();document.querySelectorAll('header button').forEach(b=>b.style.display='none');return}document.querySelectorAll('header button').forEach(b=>b.style.display='');document.getElementById('lo').style.display=CLOUD?'':'none';nav();document.getElementById('main').innerHTML=({db,wh,pr,st,run,pl,sp,ds})[tab]();banner()}
 start();
 </script></body></html>
